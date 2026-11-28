@@ -1,5 +1,5 @@
 # Project notes
-### 0. Quick notes:
+### 0. Quick notes on custom pick-and-place environment:
 
 The pick-and-place environment file is:
 
@@ -32,12 +32,12 @@ which should save each episode to `~/data`.
 ---
 ### 2. Collecting a real base dataset
 
-For pre-training, 150 episodes per base scenario (base_red_cube, base_blue_cube, base_red_with_distractor) should work.
+For pre-training, 170 episodes per base scenario (base_red_cube, base_blue_cube, base_red_with_distractor) should work.
 
 To do a collection in the command line:
 ```bash
 for s in base_red_cube base_blue_cube base_red_with_distractor; do
-  python pick_place_env.py --scenario $s --collect 150 --out data/base_train --seed 0
+  python pick_place_env.py --scenario $s --collect 170 --out data/base_train --seed 0
 done
 ```
 The collection should go to `~/data/base_train/<scenario>`.
@@ -55,3 +55,52 @@ The collection should go to `~/data/novel_fewshot/<scenario>`.
 
 
 **Note.** Maybe consider making a `build_dataset.py` file for reproducibility later?
+
+---
+### 3. Seeing how a simple behavior-cloning policy does in the continual-learning loop
+This will help for debugging, rather than using a heavier model first (π0.5). Once the pipeline works, we can switch to training with π0.5.
+
+
+`train_behavior_cloning.py` trains a small NN by behavior cloning (it copies the expert's actions):
+- The input is 17 values: the gripper state, the cube's starting position and goal position, and the vectors from the gripper to each position.
+- The output is a direction to move + open/close.
+- It also holds out 10% of the episodes for validation (validation score is not inflated by near-duplicate timesteps)
+
+`evaluate_policy` runs a checkpoint on all 9 of the scenarios (50 episodes each):
+- Seeds: episode i of scenario k uses 500_000 + k * 1000 + i, where k is the scenario's index in SCENARIOS. 
+- Training data never uses seeds >= 500_000, so evaluation layouts are always unseen, and every checkpoint is evaluated on exactly the same layouts.
+
+Experiment 1. Train and evaluate the base policy:
+```bash
+python evaluate_policy.py --expert --out results/expert.json
+python train_behavior_cloning.py --data data/base_train --out checkpoint/base.pt
+python evaluate_policy.py --ckpt checkpoint/base.pt --out results/base.json
+```
+
+Here, the novel_small scenario is the one with the lowest success rate. This makes sense, as it is the one scenario that requires different behavior, so adaptation and forgetting may show up here.
+
+Experiment 2. Continue with naive fine-tuning on this novel scenario:
+```bash
+python train_behavior_cloning.py --data data/novel_fewshot/novel_small --init checkpoint/base.pt \
+       --epochs 100 --lr 3e-4 --out checkpoint/ft_small.pt
+python evaluate_policy.py --ckpt checkpoint/ft_small.pt --out results/ft_small.json
+```
+The novel_small success rate should sky-rocket, while all the other sucess rates remain small and close to zero. All it took was 10 demos. This drop is  **catastrophic forgetting**.
+
+Experiment 3. Train and evaluate experience replay baseline (same fine-tuning, half of each batch in real base demos)
+```bash
+python train_behavior_cloning.py --data data/novel_fewshot/novel_small --replay data/base_train \
+       --init checkpoint/base.pt --epochs 100 --lr 3e-4 --out checkpoint/er_small.pt
+python evaluate_policy.py --ckpt checkpoint/er_small.pt --out results/er_small.json
+```
+Here, there is now some rise in the other tasks; experience replay is a way to mend what forgetting does to the performance.
+
+Now compare the all three experiments:
+```bash
+python evaluate_policy.py --compare results/base.json results/ft_small.json results/er_small.json
+```
+Forgetting for the experience replay is around -46%, which is better than -100%. This also proves that there is room for improvement in our real method to improve the sucess rates across the board.
+
+Next step is to build the diffusion model.
+
+---

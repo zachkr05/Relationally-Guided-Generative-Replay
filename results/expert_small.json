@@ -1,0 +1,20 @@
+{
+  "ckpt": null,
+  "meta": {
+    "expert": true
+  },
+  "scenarios": {
+    "novel_small": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 91.54,
+      "outcomes": {
+        "success": 50
+      }
+    }
+  },
+  "summary": {
+    "base_mean": null,
+    "novel_mean": 1.0
+  }
+}
