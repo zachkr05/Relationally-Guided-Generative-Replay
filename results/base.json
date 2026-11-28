@@ -1,0 +1,94 @@
+{
+  "ckpt": "checkpoint/base.pt",
+  "meta": {
+    "data": [
+      "data/base_train"
+    ],
+    "replay": [],
+    "init": null,
+    "epochs": 200,
+    "lr": 0.001
+  },
+  "scenarios": {
+    "base_red_cube": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 94.48,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "base_blue_cube": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 93.48,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "base_red_with_distractor": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 96.3,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_cylinder": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 93.52,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_heavy": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 91.86,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_small": {
+      "success": 0.04,
+      "n": 50,
+      "mean_steps": 387.46,
+      "outcomes": {
+        "success": 2,
+        "never_grasped": 37,
+        "dropped": 11
+      }
+    },
+    "novel_slippery": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 91.8,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_clutter": {
+      "success": 0.98,
+      "n": 50,
+      "mean_steps": 101.68,
+      "outcomes": {
+        "success": 49,
+        "never_grasped": 1
+      }
+    },
+    "novel_goal_color": {
+      "success": 0.98,
+      "n": 50,
+      "mean_steps": 104.78,
+      "outcomes": {
+        "success": 49,
+        "never_grasped": 1
+      }
+    }
+  },
+  "summary": {
+    "base_mean": 1.0,
+    "novel_mean": 0.8333333333333334
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "ckpt": null,
+  "meta": {
+    "expert": true
+  },
+  "scenarios": {
+    "base_red_cube": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 92.9,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "base_blue_cube": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 91.58,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "base_red_with_distractor": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 94.4,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_cylinder": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 90.94,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_heavy": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 90.72,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_small": {
+      "success": 0.0,
+      "n": 50,
+      "mean_steps": 400.0,
+      "outcomes": {
+        "never_grasped": 50
+      }
+    },
+    "novel_slippery": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 90.12,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_clutter": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 93.18,
+      "outcomes": {
+        "success": 50
+      }
+    },
+    "novel_goal_color": {
+      "success": 1.0,
+      "n": 50,
+      "mean_steps": 96.14,
+      "outcomes": {
+        "success": 50
+      }
+    }
+  },
+  "summary": {
+    "base_mean": 1.0,
+    "novel_mean": 0.8333333333333334
+  }
+}

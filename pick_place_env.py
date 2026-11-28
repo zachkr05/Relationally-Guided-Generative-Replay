@@ -19,6 +19,7 @@ Headless rendering: export MUJOCO_GL=egl
 
 """
 
+
 import argparse
 import json
 import os
@@ -31,6 +32,8 @@ import mujoco
 # fixed description of the world + objects
 TABLE_TOP = 0.42
 GRIP_OFFSET = 0.065
+FINGERTIP_DROP = 0.015                          # fingertips sit this far below the grip site
+MIN_GRASP_Z = TABLE_TOP + FINGERTIP_DROP + 0.004  # lowest grip height with the tips clear of the table
 
 COLORS = {
     "red": (0.85, 0.15, 0.15, 1), "green": (0.15, 0.7, 0.2, 1),
@@ -230,7 +233,9 @@ class PickPlaceEnv:
         delta = np.clip(action[:3], -1, 1) * self.MAX_DELTA
         pos = self.data.mocap_pos[0] + delta
         # keep the gripper inside the workspace and above the table
-        pos = np.clip(pos, [0.15, -0.45, TABLE_TOP + GRIP_OFFSET + 0.005], [0.8, 0.45, 0.95])
+        # (lowest hand height keeps the fingertips 2 mm above the table, so they can't jam into it)
+        pos = np.clip(pos, [0.15, -0.45, TABLE_TOP + GRIP_OFFSET + FINGERTIP_DROP + 0.002],
+                      [0.8, 0.45, 0.95])
         self.data.mocap_pos[0] = pos
         self.grip_cmd = float(action[3] > 0.5)
         self.data.ctrl[0] = 0.045 * self.grip_cmd
@@ -326,23 +331,31 @@ class PickPlaceEnv:
 
 # Scripted expert (for demonstrations)
 #    state machine, 8 phases: approach, descent, close, lift, carry, lower,  open, pull-back
+#    each phase ends on something the policy can also observe (no hidden wait counters)
 class ScriptedExpert:
     """Waypoint state machine: approach -> descend -> close -> lift -> carry -> lower -> open -> retreat.
 
-    Waypoints that must not move with the robot (hold-still while closing/opening, and the
-    lift height) are latched once when the phase starts. Tracking the live object position
-    after grasping makes the target ride up with the gripper forever.
+    Every phase ends on a condition the POLICY can also observe (gripper position, finger opening,
+    object size via its start height). No hidden step counters: if the expert waited a fixed number
+    of steps, those steps would look identical to a learned policy, with the label 'stay still'
+    almost every time and 'move on' once, so the policy would learn to stay still forever.
     """
     PHASES = ["approach", "descend", "close", "lift", "carry", "lower", "open", "retreat"]
     PHASE_TIMEOUT = 150   # control steps before we call the episode a failure
-    LOWER_TIMEOUT = 60    # if the held object touches down early, release anyway
+    LOWER_TIMEOUT = 60    # rare fallback if the held object touches down before reaching place height
+    PAD_INNER = 0.042     # finger inner face at qpos 0 (finger y 0.05 - pad half-thickness 0.008)
 
     def __init__(self, env, noise=0.0, rng=None):
         self.env, self.noise = env, noise
         self.rng = rng or np.random.default_rng()
-        self.phase, self.wait, self.steps_in_phase = 0, 0, 0
+        self.phase, self.steps_in_phase = 0, 0
         self.anchor = None
         self.failed = False
+        # finger opening at which the pads touch the object (cube half-width / cylinder radius)
+        self.q_contact = self.PAD_INNER - env.sc.target.size
+        # small objects are grasped above their centre so the fingertips stay off the table;
+        # the object then hangs this far below the grip site, which the place height must include
+        self.grasp_dz = max(0.0, MIN_GRASP_Z - (TABLE_TOP + env.sc.target.size))
 
     @property
     def done(self):
@@ -354,37 +367,44 @@ class ScriptedExpert:
 
     def _advance(self):
         self.phase += 1
-        self.wait, self.steps_in_phase, self.anchor = 0, 0, None
+        self.steps_in_phase, self.anchor = 0, None
 
     def _waypoint(self, obs):
         g, o, goal = obs["grip_pos"], obs["target_pos"], obs["goal_pos"]
-        place_z = TABLE_TOP + self.env.sc.target.size + 0.008
+        place_z = TABLE_TOP + self.env.sc.target.size + self.grasp_dz + 0.008
         if self.anchor is None:
             self.anchor = g.copy()          # gripper pose at the start of this phase
         p = self.phase
-        if p == 0: return o + [0, 0, 0.12], 0, 0           # object is static before grasp
-        if p == 1: return o.copy(), 0, 0
-        if p == 2: return self.anchor, 1, 25               # hold still while closing
-        if p == 3: return self.anchor + [0, 0, 0.15], 1, 0 # lift relative to grasp pose
-        if p == 4: return np.r_[goal[:2], place_z + 0.12], 1, 0
-        if p == 5: return np.r_[goal[:2], place_z], 1, 0
-        if p == 6: return self.anchor, 0, 20               # hold still while opening
-        return np.r_[goal[:2], place_z + 0.15], 0, 0       # retreat
+        if p == 0: return o + [0, 0, 0.12], 0           # object is static before grasp
+        if p == 1: return np.r_[o[:2], max(o[2], MIN_GRASP_Z)], 0
+        if p == 2: return self.anchor, 1                # hold still while the fingers close
+        if p == 3: return self.anchor + [0, 0, 0.15], 1 # lift relative to grasp pose
+        if p == 4: return np.r_[goal[:2], place_z + 0.12], 1
+        if p == 5: return np.r_[goal[:2], place_z], 1
+        if p == 6: return self.anchor, 0                # hold still while the fingers open
+        return np.r_[goal[:2], place_z + 0.15], 0       # retreat
+
+    def _phase_done(self, obs, err):
+        q = obs["finger_qpos"]
+        if self.phase == 2:                 # close: until the pads have reached the object
+            return q >= self.q_contact - 0.003
+        if self.phase == 6:                 # open: until the fingers are open again
+            return q <= 0.003
+        tol = 0.01 if self.phase == 5 else 0.006
+        return np.linalg.norm(err) < tol
 
     def act(self, obs):
         if self.done:
             return np.array([0, 0, 0, 0.0])
-        target, grip, wait = self._waypoint(obs)
+        target, grip = self._waypoint(obs)
         err = target - obs["grip_pos"]
         action = np.r_[np.clip(err / self.env.MAX_DELTA, -1, 1), grip]
         if self.noise:
             action[:3] += self.rng.normal(0, self.noise, 3)
 
         self.steps_in_phase += 1
-        if np.linalg.norm(err) < 0.006:
-            self.wait += 1
-            if self.wait > wait:
-                self._advance()
+        if self._phase_done(obs, err):
+            self._advance()
         elif self.phase == 5 and self.steps_in_phase > self.LOWER_TIMEOUT:
             self._advance()
         elif self.steps_in_phase > self.PHASE_TIMEOUT:

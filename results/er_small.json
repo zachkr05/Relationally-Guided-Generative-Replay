@@ -1,0 +1,102 @@
+{
+  "ckpt": "checkpoint/er_small.pt",
+  "meta": {
+    "data": [
+      "data/novel_fewshot/novel_small"
+    ],
+    "replay": [
+      "data/base_train"
+    ],
+    "init": "checkpoint/base.pt",
+    "epochs": 100,
+    "lr": 0.0003
+  },
+  "scenarios": {
+    "base_red_cube": {
+      "success": 0.62,
+      "n": 50,
+      "mean_steps": 207.38,
+      "outcomes": {
+        "success": 31,
+        "never_grasped": 19
+      }
+    },
+    "base_blue_cube": {
+      "success": 0.52,
+      "n": 50,
+      "mean_steps": 239.86,
+      "outcomes": {
+        "success": 26,
+        "never_grasped": 24
+      }
+    },
+    "base_red_with_distractor": {
+      "success": 0.48,
+      "n": 50,
+      "mean_steps": 250.22,
+      "outcomes": {
+        "success": 24,
+        "never_grasped": 26
+      }
+    },
+    "novel_cylinder": {
+      "success": 0.6,
+      "n": 50,
+      "mean_steps": 212.5,
+      "outcomes": {
+        "success": 30,
+        "never_grasped": 20
+      }
+    },
+    "novel_heavy": {
+      "success": 0.54,
+      "n": 50,
+      "mean_steps": 231.18,
+      "outcomes": {
+        "success": 27,
+        "never_grasped": 23
+      }
+    },
+    "novel_small": {
+      "success": 0.98,
+      "n": 50,
+      "mean_steps": 98.8,
+      "outcomes": {
+        "success": 49,
+        "never_grasped": 1
+      }
+    },
+    "novel_slippery": {
+      "success": 0.6,
+      "n": 50,
+      "mean_steps": 212.38,
+      "outcomes": {
+        "never_grasped": 20,
+        "success": 30
+      }
+    },
+    "novel_clutter": {
+      "success": 0.42,
+      "n": 50,
+      "mean_steps": 268.22,
+      "outcomes": {
+        "never_grasped": 29,
+        "success": 21
+      }
+    },
+    "novel_goal_color": {
+      "success": 0.48,
+      "n": 50,
+      "mean_steps": 251.88,
+      "outcomes": {
+        "success": 24,
+        "never_grasped": 25,
+        "held_at_end": 1
+      }
+    }
+  },
+  "summary": {
+    "base_mean": 0.54,
+    "novel_mean": 0.6033333333333334
+  }
+}
