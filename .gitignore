@@ -6,6 +6,8 @@ __pycache__/
 # C extensions
 *.so
 
+#data
+data/memory_train
 # Distribution / packaging
 .Python
 build/
@@ -221,3 +223,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/memory_train.tar.xz
