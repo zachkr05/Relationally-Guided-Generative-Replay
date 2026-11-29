@@ -25,10 +25,11 @@ import json
 import os
 import time
 from dataclasses import asdict, dataclass, field
+from schemas import ObjSpec, Scenario
 
 import numpy as np
 import mujoco
-
+from expert import StochasticExpert
 # fixed description of the world + objects
 TABLE_TOP = 0.42
 GRIP_OFFSET = 0.065
@@ -42,34 +43,8 @@ COLORS = {
     "gray": (0.5, 0.5, 0.5, 1),
 }
 
-# Scenario specs
-@dataclass
-class ObjSpec:
-    name: str
-    shape: str = "box"      # "box" | "cylinder"
-    color: str = "red"
-    size: float = 0.02
-    mass: float = 0.05
-    friction: float = 1.5
-
-
-@dataclass
-class Scenario:
-    name: str
-    target: ObjSpec
-    distractors: list = field(default_factory=list)
-    goal_color: str = "green"
-    table_friction: float = 1.0
-
-    @property
-    def instruction(self):
-        t = self.target
-        return f"put the {t.color} {'cube' if t.shape == 'box' else 'cylinder'} on the {self.goal_color} pad"
-
-
 def _cube(color, **kw):
     return ObjSpec(name=f"{color}_obj", color=color, **kw)
-
 
 # the different task scenarios (including training and test set)
 SCENARIOS = {
@@ -78,6 +53,7 @@ SCENARIOS = {
     "base_blue_cube": Scenario("base_blue_cube", _cube("blue")),
     "base_red_with_distractor": Scenario(
         "base_red_with_distractor", _cube("red"), distractors=[_cube("blue")]),
+
     # ---- novel set: few-shot adaptation scenarios (same overall setting) ----
     "novel_cylinder": Scenario(
         "novel_cylinder", ObjSpec("yellow_obj", shape="cylinder", color="yellow")),
@@ -96,10 +72,8 @@ OBJ_REGION = ((0.32, 0.58), (-0.25, -0.03))     # (x-range, y-range)
 GOAL_REGION = ((0.32, 0.58), (0.06, 0.25))
 FULL_REGION = ((0.30, 0.60), (-0.28, 0.28))
 
-
 def _rgba(c):
     return " ".join(f"{v:.3f}" for v in COLORS[c])
-
 
 def _sample_layout(sc, rng, min_dist=0.08):
     goal = rng.uniform([r[0] for r in GOAL_REGION], [r[1] for r in GOAL_REGION])
@@ -114,7 +88,6 @@ def _sample_layout(sc, rng, min_dist=0.08):
         placed.append(p)
         distractors.append(p)
     return {"goal": goal, "target": target, "distractors": distractors}
-
 
 def _obj_xml(spec, xy):
     if spec.shape == "box":
@@ -159,8 +132,10 @@ def build_xml(sc, layout):
     <body name="hand" pos="{hx} {hy} {hz}">
       <freejoint name="hand_jnt"/>
       <geom name="palm" type="box" size="0.02 0.065 0.02" mass="0.5" rgba="0.2 0.2 0.2 1"/>
-      <site name="grip" pos="0 0 -{GRIP_OFFSET}" size="0.006" rgba="1 0 0 0.6"/>
-      <camera name="wrist" pos="0.06 0 0.01" xyaxes="0 -1 0 0.6 0 0.8"/>
+      <!-- group 3: hidden from rendered images (it showed up as a red ball next to the red cube) -->
+      <site name="grip" pos="0 0 -{GRIP_OFFSET}" size="0.006" rgba="1 0 0 0.6" group="3"/>
+      <!-- looks down between the pads; the old wrist camera never saw the object or the goal -->
+      <camera name="wrist" pos="0.025 0 -0.015" xyaxes="0 -1 0 0.894 0 -0.447" fovy="75"/>
       <body name="left_finger" pos="0 0.05 -0.05">
         <joint name="left_slide" type="slide" axis="0 -1 0" range="0 0.045" damping="2"/>
         <geom name="left_pad" type="box" size="0.012 0.008 0.03" mass="0.05"
@@ -174,6 +149,10 @@ def build_xml(sc, layout):
     </body>
 {objs}
   </worldbody>
+  <contact>
+    <!-- closing on nothing made the pads pass through each other and lock (fingers never reopened) -->
+    <exclude body1="left_finger" body2="right_finger"/>
+  </contact>
   <equality>
     <weld body1="mocap" body2="hand" solref="0.01 1"/>
     <joint joint1="right_slide" joint2="left_slide"/>
@@ -200,7 +179,7 @@ class PickPlaceEnv:
         self.renderer = None
         self.model = self.data = None
 
-    # lifecycle 
+    # lifecycle
     def reset(self):
         self.layout = _sample_layout(self.sc, self.rng)
         self.model = mujoco.MjModel.from_xml_string(build_xml(self.sc, self.layout))
@@ -246,7 +225,7 @@ class PickPlaceEnv:
         done = success or self.t >= self.max_steps
         return self._obs(), float(success), done, {"success": success}
 
-    # observations 
+    # observations
     def obj_pos(self, name=None):
         return self.data.xpos[self.obj_bodies[name or self.sc.target.name]].copy()
 
@@ -291,7 +270,7 @@ class PickPlaceEnv:
         resting = p[2] < TABLE_TOP + self.sc.target.size + 0.01
         return bool(on_goal and resting and not self.is_grasped())
 
-    # scene graph: 
+    # scene graph:
     #   nodes = the table, goal pad, each object and their attributes (category, color, size, mass, friction, position)
     #   edges = (subject, relation, object)
     def scene_graph(self):
@@ -328,91 +307,13 @@ class PickPlaceEnv:
         if self.renderer is not None:
             self.renderer.close()
 
-
-# Scripted expert (for demonstrations)
-#    state machine, 8 phases: approach, descent, close, lift, carry, lower,  open, pull-back
-#    each phase ends on something the policy can also observe (no hidden wait counters)
-class ScriptedExpert:
-    """Waypoint state machine: approach -> descend -> close -> lift -> carry -> lower -> open -> retreat.
-
-    Every phase ends on a condition the POLICY can also observe (gripper position, finger opening,
-    object size via its start height). No hidden step counters: if the expert waited a fixed number
-    of steps, those steps would look identical to a learned policy, with the label 'stay still'
-    almost every time and 'move on' once, so the policy would learn to stay still forever.
-    """
-    PHASES = ["approach", "descend", "close", "lift", "carry", "lower", "open", "retreat"]
-    PHASE_TIMEOUT = 150   # control steps before we call the episode a failure
-    LOWER_TIMEOUT = 60    # rare fallback if the held object touches down before reaching place height
-    PAD_INNER = 0.042     # finger inner face at qpos 0 (finger y 0.05 - pad half-thickness 0.008)
-
-    def __init__(self, env, noise=0.0, rng=None):
-        self.env, self.noise = env, noise
-        self.rng = rng or np.random.default_rng()
-        self.phase, self.steps_in_phase = 0, 0
-        self.anchor = None
-        self.failed = False
-        # finger opening at which the pads touch the object (cube half-width / cylinder radius)
-        self.q_contact = self.PAD_INNER - env.sc.target.size
-        # small objects are grasped above their centre so the fingertips stay off the table;
-        # the object then hangs this far below the grip site, which the place height must include
-        self.grasp_dz = max(0.0, MIN_GRASP_Z - (TABLE_TOP + env.sc.target.size))
-
-    @property
-    def done(self):
-        return self.phase >= len(self.PHASES) or self.failed
-
-    @property
-    def phase_name(self):
-        return self.PHASES[self.phase] if self.phase < len(self.PHASES) else "finished"
-
-    def _advance(self):
-        self.phase += 1
-        self.steps_in_phase, self.anchor = 0, None
-
-    def _waypoint(self, obs):
-        g, o, goal = obs["grip_pos"], obs["target_pos"], obs["goal_pos"]
-        place_z = TABLE_TOP + self.env.sc.target.size + self.grasp_dz + 0.008
-        if self.anchor is None:
-            self.anchor = g.copy()          # gripper pose at the start of this phase
-        p = self.phase
-        if p == 0: return o + [0, 0, 0.12], 0           # object is static before grasp
-        if p == 1: return np.r_[o[:2], max(o[2], MIN_GRASP_Z)], 0
-        if p == 2: return self.anchor, 1                # hold still while the fingers close
-        if p == 3: return self.anchor + [0, 0, 0.15], 1 # lift relative to grasp pose
-        if p == 4: return np.r_[goal[:2], place_z + 0.12], 1
-        if p == 5: return np.r_[goal[:2], place_z], 1
-        if p == 6: return self.anchor, 0                # hold still while the fingers open
-        return np.r_[goal[:2], place_z + 0.15], 0       # retreat
-
-    def _phase_done(self, obs, err):
-        q = obs["finger_qpos"]
-        if self.phase == 2:                 # close: until the pads have reached the object
-            return q >= self.q_contact - 0.003
-        if self.phase == 6:                 # open: until the fingers are open again
-            return q <= 0.003
-        tol = 0.01 if self.phase == 5 else 0.006
-        return np.linalg.norm(err) < tol
-
-    def act(self, obs):
-        if self.done:
-            return np.array([0, 0, 0, 0.0])
-        target, grip = self._waypoint(obs)
-        err = target - obs["grip_pos"]
-        action = np.r_[np.clip(err / self.env.MAX_DELTA, -1, 1), grip]
-        if self.noise:
-            action[:3] += self.rng.normal(0, self.noise, 3)
-
-        self.steps_in_phase += 1
-        if self._phase_done(obs, err):
-            self._advance()
-        elif self.phase == 5 and self.steps_in_phase > self.LOWER_TIMEOUT:
-            self._advance()
-        elif self.steps_in_phase > self.PHASE_TIMEOUT:
-            self.failed = True
-        return action
-
-
 # Command-line runner: view / collect
+def ScriptedExpert(env, noise=0.0, rng=None):
+    """Nominal, direct, no-retry expert; keeps run_episode and evaluate_policy.py working."""
+    return StochasticExpert(env, noise=noise, rng=rng, table_top=TABLE_TOP,
+                            min_grasp_z=MIN_GRASP_Z, mode="nominal", route="direct", retry=False)
+
+
 def run_episode(env, expert_noise=0.0, viewer=None, record=False, obs=None):
     obs = env.reset() if obs is None else obs
     expert = ScriptedExpert(env, noise=expert_noise, rng=env.rng)
