@@ -1,0 +1,1686 @@
+{
+ "diffusion": "checkpoint/diffusion/best.pt",
+ "epoch": 292,
+ "continual": null,
+ "tokenizer": "checkpoint/tokenizer/best.pt",
+ "condition": "G0 + I0",
+ "scene": "data/novel_scene_swapped",
+ "scene_id": "base_red_cube/novel_scene_swapped",
+ "scenario": "base_red_cube",
+ "node_ids": [
+  "table",
+  "goal_pad",
+  "gripper",
+  "red_obj"
+ ],
+ "real_rollouts": 10,
+ "identical_start": true,
+ "samples": 100,
+ "seed": 0,
+ "guidance": 1.5,
+ "sample_steps": 50,
+ "length_source": "data",
+ "memories": [
+  {
+   "index": 0,
+   "steps": 102,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.22,
+    "goal": 10.54
+   },
+   "nearest_training_layout_cm": 8.35,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 1,
+   "steps": 53,
+   "tokens": 7,
+   "strategy": "low_lift",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.91,
+    "goal": 11.84
+   },
+   "nearest_training_layout_cm": 8.77,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 2,
+   "steps": 59,
+   "tokens": 8,
+   "strategy": "nominal",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.6,
+    "goal": 11.71
+   },
+   "nearest_training_layout_cm": 9.04,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 3,
+   "steps": 128,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.6,
+    "goal": 9.98
+   },
+   "nearest_training_layout_cm": 8.92,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 4,
+   "steps": 84,
+   "tokens": 11,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.72,
+    "goal": 11.17
+   },
+   "nearest_training_layout_cm": 9.49,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 5,
+   "steps": 176,
+   "tokens": 22,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.41,
+    "goal": 9.69
+   },
+   "nearest_training_layout_cm": 9.09,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 6,
+   "steps": 105,
+   "tokens": 14,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.78,
+    "goal": 10.05
+   },
+   "nearest_training_layout_cm": 8.9,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 7,
+   "steps": 108,
+   "tokens": 14,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.16,
+    "goal": 10.39
+   },
+   "nearest_training_layout_cm": 8.78,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 8,
+   "steps": 118,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.99,
+    "goal": 9.98
+   },
+   "nearest_training_layout_cm": 8.9,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 9,
+   "steps": 45,
+   "tokens": 6,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.34,
+    "goal": 13.01
+   },
+   "nearest_training_layout_cm": 8.09,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 10,
+   "steps": 50,
+   "tokens": 7,
+   "strategy": "low_lift",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.97,
+    "goal": 11.3
+   },
+   "nearest_training_layout_cm": 8.32,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 11,
+   "steps": 141,
+   "tokens": 18,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.4,
+    "goal": 9.99
+   },
+   "nearest_training_layout_cm": 10.13,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 12,
+   "steps": 115,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.48,
+    "goal": 10.0
+   },
+   "nearest_training_layout_cm": 9.0,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 13,
+   "steps": 142,
+   "tokens": 18,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.36,
+    "goal": 9.51
+   },
+   "nearest_training_layout_cm": 9.46,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 14,
+   "steps": 158,
+   "tokens": 20,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.14,
+    "goal": 9.04
+   },
+   "nearest_training_layout_cm": 9.78,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 15,
+   "steps": 95,
+   "tokens": 12,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.98,
+    "goal": 10.39
+   },
+   "nearest_training_layout_cm": 9.09,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 16,
+   "steps": 127,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.23,
+    "goal": 9.34
+   },
+   "nearest_training_layout_cm": 9.54,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 17,
+   "steps": 130,
+   "tokens": 17,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.38,
+    "goal": 9.76
+   },
+   "nearest_training_layout_cm": 9.07,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 18,
+   "steps": 124,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.49,
+    "goal": 10.12
+   },
+   "nearest_training_layout_cm": 8.67,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 19,
+   "steps": 119,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.14,
+    "goal": 9.75
+   },
+   "nearest_training_layout_cm": 9.2,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 20,
+   "steps": 98,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 5.99,
+    "goal": 10.43
+   },
+   "nearest_training_layout_cm": 9.33,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 21,
+   "steps": 115,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.51,
+    "goal": 9.73
+   },
+   "nearest_training_layout_cm": 9.21,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 22,
+   "steps": 121,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.79,
+    "goal": 10.41
+   },
+   "nearest_training_layout_cm": 8.48,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 23,
+   "steps": 117,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.21,
+    "goal": 9.88
+   },
+   "nearest_training_layout_cm": 9.09,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 24,
+   "steps": 78,
+   "tokens": 10,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.89,
+    "goal": 10.76
+   },
+   "nearest_training_layout_cm": 9.41,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 25,
+   "steps": 52,
+   "tokens": 7,
+   "strategy": "low_lift",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.12,
+    "goal": 11.82
+   },
+   "nearest_training_layout_cm": 8.81,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 26,
+   "steps": 133,
+   "tokens": 17,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.42,
+    "goal": 9.59
+   },
+   "nearest_training_layout_cm": 9.24,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 27,
+   "steps": 145,
+   "tokens": 19,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.96,
+    "goal": 9.75
+   },
+   "nearest_training_layout_cm": 9.24,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 28,
+   "steps": 118,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.11,
+    "goal": 10.02
+   },
+   "nearest_training_layout_cm": 8.78,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 29,
+   "steps": 92,
+   "tokens": 12,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.03,
+    "goal": 10.73
+   },
+   "nearest_training_layout_cm": 8.95,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 30,
+   "steps": 100,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.67,
+    "goal": 10.23
+   },
+   "nearest_training_layout_cm": 9.28,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 31,
+   "steps": 111,
+   "tokens": 14,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.57,
+    "goal": 10.03
+   },
+   "nearest_training_layout_cm": 8.99,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 32,
+   "steps": 107,
+   "tokens": 14,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.16,
+    "goal": 9.85
+   },
+   "nearest_training_layout_cm": 9.16,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 33,
+   "steps": 119,
+   "tokens": 15,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.29,
+    "goal": 9.99
+   },
+   "nearest_training_layout_cm": 9.06,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 34,
+   "steps": 95,
+   "tokens": 12,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.62,
+    "goal": 10.45
+   },
+   "nearest_training_layout_cm": 8.86,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 35,
+   "steps": 106,
+   "tokens": 14,
+   "strategy": "offset_grasp",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.75,
+    "goal": 10.18
+   },
+   "nearest_training_layout_cm": 9.7,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 36,
+   "steps": 130,
+   "tokens": 17,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.2,
+    "goal": 9.83
+   },
+   "nearest_training_layout_cm": 9.07,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 37,
+   "steps": 107,
+   "tokens": 14,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.94,
+    "goal": 9.97
+   },
+   "nearest_training_layout_cm": 9.12,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 38,
+   "steps": 132,
+   "tokens": 17,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.97,
+    "goal": 9.83
+   },
+   "nearest_training_layout_cm": 9.24,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 39,
+   "steps": 70,
+   "tokens": 9,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.69,
+    "goal": 12.01
+   },
+   "nearest_training_layout_cm": 8.49,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 40,
+   "steps": 167,
+   "tokens": 21,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.68,
+    "goal": 10.21
+   },
+   "nearest_training_layout_cm": 8.86,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 41,
+   "steps": 63,
+   "tokens": 8,
+   "strategy": "nominal",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.38,
+    "goal": 11.51
+   },
+   "nearest_training_layout_cm": 9.26,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 42,
+   "steps": 49,
+   "tokens": 7,
+   "strategy": "low_lift",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.28,
+    "goal": 12.08
+   },
+   "nearest_training_layout_cm": 8.49,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 43,
+   "steps": 104,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.67,
+    "goal": 9.64
+   },
+   "nearest_training_layout_cm": 10.21,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 44,
+   "steps": 79,
+   "tokens": 10,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.4,
+    "goal": 10.53
+   },
+   "nearest_training_layout_cm": 9.05,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 45,
+   "steps": 137,
+   "tokens": 18,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.87,
+    "goal": 9.4
+   },
+   "nearest_training_layout_cm": 9.65,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 46,
+   "steps": 102,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.76,
+    "goal": 10.6
+   },
+   "nearest_training_layout_cm": 9.46,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 47,
+   "steps": 119,
+   "tokens": 15,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.42,
+    "goal": 9.09
+   },
+   "nearest_training_layout_cm": 10.08,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 48,
+   "steps": 142,
+   "tokens": 18,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 9.14,
+    "goal": 8.85
+   },
+   "nearest_training_layout_cm": 9.67,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 49,
+   "steps": 130,
+   "tokens": 17,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.74,
+    "goal": 10.31
+   },
+   "nearest_training_layout_cm": 8.65,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 50,
+   "steps": 78,
+   "tokens": 10,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.54,
+    "goal": 10.72
+   },
+   "nearest_training_layout_cm": 9.26,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 51,
+   "steps": 140,
+   "tokens": 18,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.44,
+    "goal": 9.31
+   },
+   "nearest_training_layout_cm": 9.59,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 52,
+   "steps": 68,
+   "tokens": 9,
+   "strategy": "nominal",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.1,
+    "goal": 11.24
+   },
+   "nearest_training_layout_cm": 8.44,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 53,
+   "steps": 124,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.42,
+    "goal": 9.26
+   },
+   "nearest_training_layout_cm": 9.54,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 54,
+   "steps": 88,
+   "tokens": 11,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.59,
+    "goal": 10.45
+   },
+   "nearest_training_layout_cm": 8.49,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 55,
+   "steps": 106,
+   "tokens": 14,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.09,
+    "goal": 9.79
+   },
+   "nearest_training_layout_cm": 9.48,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 56,
+   "steps": 84,
+   "tokens": 11,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.6,
+    "goal": 11.3
+   },
+   "nearest_training_layout_cm": 9.35,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 57,
+   "steps": 114,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.86,
+    "goal": 9.79
+   },
+   "nearest_training_layout_cm": 8.92,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 58,
+   "steps": 76,
+   "tokens": 10,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.67,
+    "goal": 10.9
+   },
+   "nearest_training_layout_cm": 9.59,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 59,
+   "steps": 98,
+   "tokens": 13,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.04,
+    "goal": 11.09
+   },
+   "nearest_training_layout_cm": 9.36,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 60,
+   "steps": 103,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.65,
+    "goal": 10.47
+   },
+   "nearest_training_layout_cm": 9.48,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 61,
+   "steps": 110,
+   "tokens": 14,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.23,
+    "goal": 10.51
+   },
+   "nearest_training_layout_cm": 8.69,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 62,
+   "steps": 42,
+   "tokens": 6,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.19,
+    "goal": 13.09
+   },
+   "nearest_training_layout_cm": 8.27,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 63,
+   "steps": 89,
+   "tokens": 12,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.39,
+    "goal": 10.18
+   },
+   "nearest_training_layout_cm": 10.03,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 64,
+   "steps": 77,
+   "tokens": 10,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.91,
+    "goal": 10.44
+   },
+   "nearest_training_layout_cm": 9.06,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 65,
+   "steps": 115,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.44,
+    "goal": 9.99
+   },
+   "nearest_training_layout_cm": 9.09,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 66,
+   "steps": 124,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.6,
+    "goal": 9.79
+   },
+   "nearest_training_layout_cm": 9.11,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 67,
+   "steps": 182,
+   "tokens": 23,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.72,
+    "goal": 9.47
+   },
+   "nearest_training_layout_cm": 9.39,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 68,
+   "steps": 104,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.78,
+    "goal": 9.85
+   },
+   "nearest_training_layout_cm": 9.13,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 69,
+   "steps": 178,
+   "tokens": 23,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 8.39,
+    "goal": 9.27
+   },
+   "nearest_training_layout_cm": 9.8,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 70,
+   "steps": 61,
+   "tokens": 8,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.74,
+    "goal": 11.49
+   },
+   "nearest_training_layout_cm": 9.04,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 71,
+   "steps": 155,
+   "tokens": 20,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.63,
+    "goal": 9.44
+   },
+   "nearest_training_layout_cm": 9.45,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 72,
+   "steps": 76,
+   "tokens": 10,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.63,
+    "goal": 10.11
+   },
+   "nearest_training_layout_cm": 8.84,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 73,
+   "steps": 60,
+   "tokens": 8,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.11,
+    "goal": 11.35
+   },
+   "nearest_training_layout_cm": 9.52,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 74,
+   "steps": 125,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.01,
+    "goal": 10.03
+   },
+   "nearest_training_layout_cm": 9.53,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 75,
+   "steps": 200,
+   "tokens": 25,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.41,
+    "goal": 9.05
+   },
+   "nearest_training_layout_cm": 9.87,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 76,
+   "steps": 47,
+   "tokens": 6,
+   "strategy": "low_lift",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.34,
+    "goal": 12.01
+   },
+   "nearest_training_layout_cm": 8.62,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 77,
+   "steps": 153,
+   "tokens": 20,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.53,
+    "goal": 9.99
+   },
+   "nearest_training_layout_cm": 9.09,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 78,
+   "steps": 112,
+   "tokens": 14,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.52,
+    "goal": 11.5
+   },
+   "nearest_training_layout_cm": 9.25,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 79,
+   "steps": 123,
+   "tokens": 16,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.68,
+    "goal": 9.77
+   },
+   "nearest_training_layout_cm": 9.17,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 80,
+   "steps": 173,
+   "tokens": 22,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.8,
+    "goal": 9.48
+   },
+   "nearest_training_layout_cm": 9.39,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 81,
+   "steps": 90,
+   "tokens": 12,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.93,
+    "goal": 11.3
+   },
+   "nearest_training_layout_cm": 9.24,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 82,
+   "steps": 115,
+   "tokens": 15,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.12,
+    "goal": 9.95
+   },
+   "nearest_training_layout_cm": 9.14,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 83,
+   "steps": 98,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.02,
+    "goal": 9.98
+   },
+   "nearest_training_layout_cm": 8.92,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 84,
+   "steps": 105,
+   "tokens": 14,
+   "strategy": "early_release",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.31,
+    "goal": 10.09
+   },
+   "nearest_training_layout_cm": 9.07,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 85,
+   "steps": 142,
+   "tokens": 18,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.95,
+    "goal": 9.71
+   },
+   "nearest_training_layout_cm": 9.22,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 86,
+   "steps": 129,
+   "tokens": 17,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.98,
+    "goal": 9.85
+   },
+   "nearest_training_layout_cm": 9.24,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 87,
+   "steps": 113,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.44,
+    "goal": 10.75
+   },
+   "nearest_training_layout_cm": 9.03,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 88,
+   "steps": 83,
+   "tokens": 11,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.42,
+    "goal": 10.6
+   },
+   "nearest_training_layout_cm": 8.85,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 89,
+   "steps": 170,
+   "tokens": 22,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.8,
+    "goal": 9.53
+   },
+   "nearest_training_layout_cm": 9.45,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 90,
+   "steps": 59,
+   "tokens": 8,
+   "strategy": "nominal",
+   "probe_mode": "low_lift",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.16,
+    "goal": 12.14
+   },
+   "nearest_training_layout_cm": 8.54,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 91,
+   "steps": 90,
+   "tokens": 12,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.73,
+    "goal": 10.19
+   },
+   "nearest_training_layout_cm": 9.61,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 92,
+   "steps": 94,
+   "tokens": 12,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.79,
+    "goal": 9.82
+   },
+   "nearest_training_layout_cm": 9.86,
+   "closer_to_this_scene": true
+  },
+  {
+   "index": 93,
+   "steps": 104,
+   "tokens": 13,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.16,
+    "goal": 10.05
+   },
+   "nearest_training_layout_cm": 9.61,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 94,
+   "steps": 95,
+   "tokens": 12,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.16,
+    "goal": 10.05
+   },
+   "nearest_training_layout_cm": 8.99,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 95,
+   "steps": 113,
+   "tokens": 15,
+   "strategy": "nominal",
+   "probe_mode": "nominal",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.16,
+    "goal": 10.18
+   },
+   "nearest_training_layout_cm": 9.02,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 96,
+   "steps": 119,
+   "tokens": 15,
+   "strategy": "offset_grasp",
+   "probe_mode": "offset_grasp",
+   "success_head": true,
+   "success_decoded": true,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.23,
+    "goal": 10.29
+   },
+   "nearest_training_layout_cm": 8.75,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 97,
+   "steps": 98,
+   "tokens": 13,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 7.05,
+    "goal": 10.83
+   },
+   "nearest_training_layout_cm": 8.66,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 98,
+   "steps": 47,
+   "tokens": 6,
+   "strategy": "low_lift",
+   "probe_mode": "offset_grasp",
+   "success_head": false,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 5.79,
+    "goal": 13.64
+   },
+   "nearest_training_layout_cm": 9.4,
+   "closer_to_this_scene": false
+  },
+  {
+   "index": 99,
+   "steps": 60,
+   "tokens": 8,
+   "strategy": "early_release",
+   "probe_mode": "early_release",
+   "success_head": true,
+   "success_decoded": false,
+   "cube_on_this_scenes_goal": false,
+   "start_error_cm": {
+    "target": 6.19,
+    "goal": 12.14
+   },
+   "nearest_training_layout_cm": 9.23,
+   "closer_to_this_scene": false
+  }
+ ],
+ "comparison": {
+  "success_rate": {
+   "synthetic_head": 0.91,
+   "synthetic_decoded": 0.83,
+   "real": 0.8
+  },
+  "cube_on_this_scenes_goal": {
+   "synthetic": 0.0,
+   "real_decoded": 0.6,
+   "real": 0.8
+  },
+  "strategy_mix": {
+   "synthetic_decoded": [
+    0.37,
+    0.46,
+    0.06,
+    0.11
+   ],
+   "synthetic_probe": [
+    0.35,
+    0.46,
+    0.09,
+    0.1
+   ],
+   "real_true": [
+    0.7,
+    0.2,
+    0.1,
+    0.0
+   ]
+  },
+  "judges_on_real_rollouts": {
+   "strategy_decoded": "9/10",
+   "strategy_probe": "10/10",
+   "success_head": "10/10",
+   "success_decoded": "2/10"
+  },
+  "mean_steps": {
+   "synthetic": 107.3,
+   "real": 79.7
+  },
+  "start_error_cm_median": {
+   "synthetic": {
+    "target": 7.22,
+    "goal": 10.09
+   },
+   "real_tokens": {
+    "target": 4.59,
+    "goal": 12.15
+   }
+  },
+  "spread": {
+   "synthetic": 3.383,
+   "real": 4.128
+  },
+  "start_layout": {
+   "this_scene_to_nearest_training_layout_cm": 16.86,
+   "memories_closer_to_this_scene": "13/100"
+  },
+  "sample_values_at_clip": 0.0
+ }
+}
