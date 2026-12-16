@@ -8,6 +8,10 @@ __pycache__/
 
 #data
 data/memory_train
+data
+data/
+models
+models/
 # Distribution / packaging
 .Python
 build/

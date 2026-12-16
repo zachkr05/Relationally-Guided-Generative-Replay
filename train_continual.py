@@ -7,9 +7,11 @@ The diffusion model p(M | I0, G0) is fine-tuned from its checkpoint on a buffer 
     sampled from the frozen pre-update model for each old training scene's (I0, G0), so only
     the old scenes' initial conditions are kept, not their trajectories. --replay real uses
     the stored old memories instead (an upper bound); --replay none is plain fine-tuning.
-Replayed memories are trained on exactly like real ones. The tokenizer stays frozen; only the
-diffusion model changes. The default 500 steps learn the novel scene with the least damage to
-old ones; 2000 steps learned it further but cost old scenes about twice as much.
+Replayed memories are trained on exactly like real ones (--replay-loss data), or only used to
+hold the model to the pre-update model's predictions on them (--replay-loss hold), which cannot
+pull the model toward its own samples. The tokenizer stays frozen; only the diffusion model
+changes. The default 500 steps learn the novel scene with the least damage to old ones; 2000
+steps learned it further but cost old scenes about twice as much.
 
 Before and after the update it measures, on fixed memories and fixed noise (paired):
   - plasticity: the denoising loss of the novel scene's real memories (how familiar the model
@@ -104,15 +106,62 @@ def generative_replay(model, cache: dict, conds: dict, first: torch.Tensor, per_
 
 
 def draw(sources: list, conds: dict, use_image: bool):
-    """One training batch: n random memories from each (buffer, n) source, padded together."""
-    picked = []
-    for buf, n in sources:
+    """One training batch: n random memories from each (buffer, n, is_replay) source, padded
+    together. Also returns which rows are old-scene replay."""
+    picked, flags = [], []
+    for buf, n, is_replay in sources:
         if n > 0:
             i = torch.randint(len(buf["x0"]), (n,), device=buf["x0"].device)
             picked.append({k: v[i] for k, v in buf.items()})
+            flags.append(torch.full((n,), is_replay, dtype=torch.bool, device=buf["x0"].device))
     b = concat_buffers(picked)
     K = int(b["mask"].sum(1).max())
-    return b["x0"][:, :K], b["mask"][:, :K], b["lengths"], cond_inputs(conds, b["cond"], use_image)
+    return (b["x0"][:, :K], b["mask"][:, :K], b["lengths"], cond_inputs(conds, b["cond"], use_image),
+            torch.cat(flags))
+
+
+def hold_loss(model, teacher, x0: torch.Tensor, mask: torch.Tensor, lengths: torch.Tensor, cond_in: tuple,
+              from_replay: torch.Tensor, p_uncond: float, weight: float = 1.0):
+    """The update's loss when replayed memories only hold the model in place (--replay-loss hold).
+
+    Novel memories are fitted as in MemoryDiffusion.loss, with dropout on. On replayed old-scene
+    memories the model, with dropout off, is matched to the frozen pre-update model's prediction
+    at the same noised input, timestep and condition drop. That term is zero until the update
+    changes what the model does on old scenes, so replay cannot pull the model toward its own
+    samples; it can only resist the change. Dropout has to be off on those rows: matching the
+    dropout-on model to the dropout-free pre-update model shifts the dropout-free model, which is
+    the one that is evaluated. weight scales the hold term. Returns the diffusion loss (token-weighted
+    mean over the batch, like MemoryDiffusion.loss), the token-count loss, and the novel and hold parts.
+    """
+    B, D = x0.shape[0], x0.shape[-1]
+    t = torch.randint(0, model.T, (B,), device=x0.device)
+    ab = model.alpha_bar[t].view(B, 1, 1)
+    noise = torch.randn_like(x0)
+    m = mask.unsqueeze(-1).float()                                              # (B, K, 1)
+    x_t = (ab.sqrt() * x0 + (1 - ab).sqrt() * noise) * m                        # (B, K, D)
+    drop = torch.rand(B, device=x0.device) < p_uncond
+    r, n = from_replay, ~from_replay
+
+    def rows(sel):
+        return tuple(None if c is None else c[sel] for c in cond_in)
+
+    cond, cmask = model.condition(*rows(n))                                     # novel rows, dropout on
+    v = model.denoise(x_t[n], t[n], mask[n], cond, cmask, drop[n])
+    target = ab[n].sqrt() * noise[n] - (1 - ab[n]).sqrt() * x0[n]
+    novel = (((v - target) ** 2) * m[n]).sum()
+    logits = [model.length_logits(cond, cmask)]
+    model.eval()                                                                # replayed rows, dropout off
+    cond, cmask = model.condition(*rows(r))
+    v = model.denoise(x_t[r], t[r], mask[r], cond, cmask, drop[r])
+    logits.append(model.length_logits(cond, cmask))
+    with torch.no_grad():
+        target = teacher.denoise(x_t[r], t[r], mask[r], *teacher.condition(*rows(r)), drop[r])
+    model.train()
+    hold = (((v - target) ** 2) * m[r]).sum()
+    diffusion = (novel + weight * hold) / (m.sum() * D)
+    length = F.cross_entropy(torch.cat(logits), model.token_counts(torch.cat([lengths[n], lengths[r]])) - 1,
+                             label_smoothing=0.1)
+    return diffusion, length, (novel / (m[n].sum() * D)).item(), (hold / (m[r].sum() * D)).item()
 
 
 @torch.no_grad()
@@ -411,6 +460,11 @@ def main():
     ap.add_argument("--replay", choices=("generative", "real", "none"), default="generative",
                     help="old-scene replay: sampled from the frozen model, the stored old memories, or none")
     ap.add_argument("--replay-per-scene", type=int, default=12, help="generated memories per old training scene")
+    ap.add_argument("--replay-loss", choices=("data", "hold"), default="data",
+                    help="train on replayed memories as data, or only hold the model to the pre-update model's "
+                         "predictions on them (dropout off), so replay cannot pull the model toward its own samples")
+    ap.add_argument("--hold-weight", type=float, default=1.0,
+                    help="with --replay-loss hold: weight of the hold term (higher keeps old scenes tighter)")
     ap.add_argument("--replay-lengths", choices=("scenario", "scene"), default="scenario",
                     help="lengths of generated replay: drawn from training episodes of the same scenario, or "
                          "each old scene's own episode lengths (keeps one integer per old episode)")
@@ -547,10 +601,12 @@ def main():
 
     n_novel = args.batch if replay is None else max(1, round(args.batch * args.novel_frac))
     n_syn = round(n_novel * args.synthetic_frac) if synthetic is not None else 0
-    sources = [(real, n_novel - n_syn), (synthetic, n_syn), (replay, args.batch - n_novel)]
-    sources = [(b, n) for b, n in sources if b is not None and n > 0]
+    sources = [(real, n_novel - n_syn, False), (synthetic, n_syn, False), (replay, args.batch - n_novel, True)]
+    sources = [src for src in sources if src[0] is not None and src[1] > 0]
+    hold = replay is not None and args.replay_loss == "hold"
     print(f"batch of {args.batch}: {n_novel - n_syn} real novel, {n_syn} synthetic novel, "
-          f"{args.batch - n_novel if replay is not None else 0} old replay | {args.steps} steps")
+          f"{args.batch - n_novel if replay is not None else 0} old replay"
+          f"{' (holding the pre-update predictions)' if hold else ''} | {args.steps} steps")
 
     # --- before ---
     ev = Evaluator(cache, scene, dec, aux, stats, cfg, mu, sd, use_image, args)
@@ -577,12 +633,17 @@ def main():
         opt, lambda s: min(1.0, (s + 1) / warm) * (0.1 + 0.45 * (1 + math.cos(math.pi * min(1.0, s / args.steps)))))
     p_uncond, length_weight = dargs.get("p_uncond", 0.1), dargs.get("length_weight", 0.1)
     log = [{"step": 0, **before["losses"]}]
-    run, t0 = 0.0, time.time()
+    run, parts, t0 = 0.0, [0.0, 0.0], time.time()
     for step in range(1, args.steps + 1):
         model.train()
-        x0, mask, lengths, ci = draw(sources, conds, use_image)
-        cond, cmask = model.condition(*ci)
-        diffusion, length = model.loss(x0, mask, cond, cmask, lengths, p_uncond)
+        x0, mask, lengths, ci, from_replay = draw(sources, conds, use_image)
+        if hold:
+            diffusion, length, a, b = hold_loss(model, base, x0, mask, lengths, ci, from_replay, p_uncond,
+                                                args.hold_weight)
+            parts = [parts[0] + a, parts[1] + b]
+        else:
+            cond, cmask = model.condition(*ci)
+            diffusion, length = model.loss(x0, mask, cond, cmask, lengths, p_uncond)
         loss = diffusion + length_weight * length
         opt.zero_grad(set_to_none=True)
         loss.backward()
@@ -593,11 +654,14 @@ def main():
         run += diffusion.item()
         if args.eval_every and step % args.eval_every == 0 and step < args.steps:
             r = ev.losses(ema)
-            log.append({"step": step, "train": run / args.eval_every, **r})
-            print(f"step {step:5d} {time.time() - t0:5.0f}s | train {run / args.eval_every:.4f} | loss novel "
+            n = args.eval_every
+            train = {"train": run / n, **({"train_novel": parts[0] / n, "train_hold": parts[1] / n} if hold else {})}
+            log.append({"step": step, **train, **r})
+            note = f" (novel {parts[0] / n:.4f}, hold {parts[1] / n:.5f})" if hold else ""
+            print(f"step {step:5d} {time.time() - t0:5.0f}s | train {run / n:.4f}{note} | loss novel "
                   f"{r['novel']:.4f}, old training {r['seen']:.4f}, old held-out {r['unseen']:.4f} | "
                   f"AUROC {r['auroc_seen_vs_unseen']:.3f}", flush=True)
-            run = 0.0
+            run, parts = 0.0, [0.0, 0.0]
 
     # --- after ---
     after = ev(ema)
