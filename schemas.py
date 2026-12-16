@@ -22,6 +22,7 @@ class Scenario:
     distractors: list = field(default_factory=list)
     goal_color: str = "green"
     table_friction: float = 1.0
+    swap_sides: bool = False    # object starts in the goal's usual region and the goal goes in the object's
 
     @property
     def instruction(self):

@@ -81,7 +81,7 @@ For the novel scenarios, a held-out set of 5-10 demos were used. Different `--se
 
 For a collection in the command line:
 ```bash
-for s in novel_cylinder novel_heavy novel_small novel_slippery novel_clutter novel_goal_color; do
+for s in novel_cylinder novel_heavy novel_small novel_slippery novel_clutter novel_goal_color novel_scene_swapped; do
   python pick_place_env.py --scenario $s --collect 10 --out data/novel_fewshot --seed 100000
 done
 ```
@@ -98,7 +98,7 @@ This section is also to help with debugging for the pipeline (rather than using 
 - The output is a direction to move + open/close.
 - It also holds out 10% of the episodes for validation
 
-`evaluate_policy` runs a checkpoint on all 9 of the scenarios (50 episodes each):
+`evaluate_policy` runs a checkpoint on all 10 of the scenarios (50 episodes each):
 - Seeds: episode i of scenario k uses 500_000 + k * 1000 + i, where k is the scenario's index in SCENARIOS. 
 - Training data never uses seeds >= 500_000, so evaluation layouts are always unseen, and every checkpoint is evaluated on exactly the same layouts.
 
@@ -131,5 +131,31 @@ Now compare the all three experiments:
 python evaluate_policy.py --compare results/base.json results/ft_small.json results/er_small.json
 ```
 Forgetting for the experience replay is around -46%, which is better than -100%. This also proves that there is room for improvement in our real method to improve the sucess rates across the board.
+
+**Experiment 4.** Out-of-distribution placement (novel_scene_swapped). This is the base_red_cube task with the cube and the pad on each other's side of the table, at random positions within each side. In every base demo the cube starts at y < 0 and the pad is at y > 0, so the base policy has never seen this placement.
+
+Ten demos are not enough to learn this scene (replay only reached 4% on it), so this experiment uses 200:
+```bash
+python pick_place_env.py --scenario novel_scene_swapped --collect 200 --out data/novel_full --seed 100000
+```
+Never put these demos under `data/base_train`: training loads every episode below the folder it is given.
+
+```bash
+# baseline: the base policy with no further training
+python evaluate_policy.py --ckpt checkpoint/base.pt --out results/base.json
+
+# naive fine-tuning on the swapped demos
+python train_behavior_cloning.py --data data/novel_full/novel_scene_swapped --init checkpoint/base.pt \
+       --epochs 100 --lr 3e-4 --out checkpoint/ft_swapped.pt
+python evaluate_policy.py --ckpt checkpoint/ft_swapped.pt --out results/ft_swapped.json
+
+# the same fine-tuning with experience replay
+python train_behavior_cloning.py --data data/novel_full/novel_scene_swapped --replay data/base_train \
+       --init checkpoint/base.pt --epochs 100 --lr 3e-4 --out checkpoint/er_swapped.pt
+python evaluate_policy.py --ckpt checkpoint/er_swapped.pt --out results/er_swapped.json
+
+python evaluate_policy.py --compare results/base.json results/ft_swapped.json results/er_swapped.json
+```
+In a trial run, the base policy scored 0% on the swapped scene. Fine-tuning alone reached 78% but dropped all three base tasks to 0%. Replay reached 98-100% and kept the base tasks at 93-98% (three training seeds).
 
 ---

@@ -64,6 +64,9 @@ SCENARIOS = {
         "novel_clutter", _cube("red"),
         distractors=[_cube("blue"), _cube("gray"), ObjSpec("yellow_obj", "cylinder", "yellow")]),
     "novel_goal_color": Scenario("novel_goal_color", _cube("blue"), goal_color="purple"),
+    # base_red_cube with the cube and the pad on each other's side; no base demo has this layout
+    "novel_scene_swapped": Scenario("novel_scene_swapped", _cube("red"), swap_sides=True),
+    # add new scenarios at the end: evaluation seeds depend on the position in this dict
 }
 
 
@@ -76,8 +79,9 @@ def _rgba(c):
     return " ".join(f"{v:.3f}" for v in COLORS[c])
 
 def _sample_layout(sc, rng, min_dist=0.08):
-    goal = rng.uniform([r[0] for r in GOAL_REGION], [r[1] for r in GOAL_REGION])
-    target = rng.uniform([r[0] for r in OBJ_REGION], [r[1] for r in OBJ_REGION])
+    obj_region, goal_region = (GOAL_REGION, OBJ_REGION) if sc.swap_sides else (OBJ_REGION, GOAL_REGION)
+    goal = rng.uniform([r[0] for r in goal_region], [r[1] for r in goal_region])
+    target = rng.uniform([r[0] for r in obj_region], [r[1] for r in obj_region])
     placed = [goal, target]
     distractors = []
     for _ in sc.distractors:
