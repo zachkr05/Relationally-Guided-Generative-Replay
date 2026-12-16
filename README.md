@@ -1,5 +1,48 @@
-# Project notes
-### 0. Quick notes on custom pick-and-place environment:
+# Relationally Guided Gnerative Replay
+
+This is the code for the MuJoCo pick-and-place environment, a randomized scripted expert, an episodic scene-graph data generator, memory-model module, and a behavior-cloning pilot.
+
+The repo layout is as follows:
+```
+.
+├── pick_place_env.py          # environment, scenarios, viewer / collection 
+├── schemas.py                 # ObjSpec and Scenario dataclasses
+├── expert.py                  # StochasticExpert
+├── data_generator.py          # records episodes as scene-graph sequences
+├── models/
+│   ├── sceneGraphEncoder.py   # SceneGraphEncoder
+│   └── memoryTokenizer.py     # MemoryTokenizer (encoder)
+├── train_behavior_cloning.py  # pilot: train / fine-tune a BC policy
+├── evaluate_policy.py         # pilot: evaluate a policy or the expert
+├── data/                      # pilot demos (base_train/, novel_fewshot/)
+├── checkpoint/                # pilot checkpoints
+├── results/                   # pilot evaluation results (JSON)
+├── memory_train.tar.xz.sha256 # checksum for the memory dataset archive
+└── requirements.txt
+```
+
+---
+
+### 0. Setup:
+
+First, create a conda environment with `Python 3.8`:
+```bash
+conda create -n relatGuideGenReply python=3.8 -y
+conda activate relatGuideGenReply
+pip install -r requirements.txt
+```
+
+For a machine without a display, set this before running anything that could render images:
+```bash
+export MUJOCO_GL=egl
+```
+and make sure that then conda env is not using the system's Python; instead, call the env's python directly at `~/miniforge3/envs/relatGuideGenReply/bin/python`.
+
+
+
+
+
+---
 
 The pick-and-place environment file is:
 

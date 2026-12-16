@@ -22,7 +22,7 @@ import torch
 import torch.nn as nn
 
 FEAT_DIM = 16
-STD_FLOOR = 0.01   # metres; minimum spread used to normalise each input
+STD_FLOOR = 0.01
 
 # Features: shared by training and evaluation so they cannot drift apart
 def graph_context(graph):
@@ -32,10 +32,9 @@ def graph_context(graph):
 
 
 def policy_features(state, graph):
-    """state: (5,) or (T, 5) gripper state; graph: scene graph saved at episode start."""
     state = np.asarray(state, np.float32)
     single = state.ndim == 1
-    state = np.atleast_2d(state)[:, :4]          # drop the last gripper command
+    state = np.atleast_2d(state)[:, :4]
     tgt, goal = graph_context(graph)
     grip = state[:, :3]
     T = len(state)
@@ -55,21 +54,14 @@ def find_episodes(dirs):
 
 
 def transition_weights(grip, weight, window):
-    """Per-step weight for the gripper loss: `weight` within `window` steps of an open/close switch.
-
-    Each demo switches the gripper only twice (close at the cube, open at the goal), so those few
-    steps are swamped by the hundreds of 'keep doing the same thing' steps. Upweighting them makes
-    the policy actually learn WHEN to close and, above all, when to let go.
-    """
     w = np.ones(len(grip), np.float32)
-    switches = np.flatnonzero(np.diff(grip > 0.5)) + 1      # first step with the new command
+    switches = np.flatnonzero(np.diff(grip > 0.5)) + 1
     for s in switches:
         w[max(0, s - window): s + window + 1] = weight
     return w
 
 
 def load_episodes(files, transition_weight=1.0, window=3):
-    """Returns X (T, FEAT_DIM) and A (T, 5): the 4 action dims plus a gripper-loss weight column."""
     X, A = [], []
     for f in files:
         z = np.load(f)
@@ -93,7 +85,6 @@ class BCPolicy(nn.Module):
             nn.Linear(hidden, hidden), nn.ReLU(),
             nn.Linear(hidden, 4),
         )
-        # input normalisation; fixed from BASE data and kept during fine-tuning
         self.register_buffer("x_mean", torch.zeros(in_dim))
         self.register_buffer("x_std", torch.ones(in_dim))
 
@@ -179,8 +170,6 @@ def main():
     else:
         policy = BCPolicy(FEAT_DIM, args.hidden)
         policy.x_mean.copy_(torch.as_tensor(X.mean(0)))
-        # floor the spread at STD_FLOOR: an input that never varies in the base data (e.g. the cube's
-        # start height, always 0.44 m) would otherwise be divided by ~0 and explode for any new value
         policy.x_std.copy_(torch.as_tensor(np.maximum(X.std(0), STD_FLOOR)))
     opt = torch.optim.Adam(policy.parameters(), lr=args.lr)
 

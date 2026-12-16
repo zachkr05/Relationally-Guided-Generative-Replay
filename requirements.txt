@@ -36,3 +36,5 @@ typing_extensions==4.13.2
 tzdata==2026.6
 wcwidth==0.8.5
 zipp==3.20.2
+torch
+torch_geometric 

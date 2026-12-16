@@ -1,0 +1,107 @@
+{
+  "ckpt": "checkpoint/joint.pt",
+  "meta": {
+    "data": [
+      "data/novel_fewshot/novel_small"
+    ],
+    "replay": [
+      "data/base_train"
+    ],
+    "init": null,
+    "epochs": 300,
+    "lr": 0.001
+  },
+  "scenarios": {
+    "base_red_cube": {
+      "success": 0.06,
+      "n": 50,
+      "mean_steps": 383.82,
+      "outcomes": {
+        "dropped": 23,
+        "never_grasped": 24,
+        "success": 3
+      }
+    },
+    "base_blue_cube": {
+      "success": 0.1,
+      "n": 50,
+      "mean_steps": 371.58,
+      "outcomes": {
+        "never_grasped": 28,
+        "dropped": 17,
+        "success": 5
+      }
+    },
+    "base_red_with_distractor": {
+      "success": 0.16,
+      "n": 50,
+      "mean_steps": 355.8,
+      "outcomes": {
+        "dropped": 23,
+        "never_grasped": 19,
+        "success": 8
+      }
+    },
+    "novel_cylinder": {
+      "success": 0.1,
+      "n": 50,
+      "mean_steps": 371.78,
+      "outcomes": {
+        "dropped": 21,
+        "success": 5,
+        "never_grasped": 24
+      }
+    },
+    "novel_heavy": {
+      "success": 0.0,
+      "n": 50,
+      "mean_steps": 400.0,
+      "outcomes": {
+        "never_grasped": 30,
+        "dropped": 20
+      }
+    },
+    "novel_small": {
+      "success": 0.0,
+      "n": 50,
+      "mean_steps": 400.0,
+      "outcomes": {
+        "dropped": 32,
+        "never_grasped": 18
+      }
+    },
+    "novel_slippery": {
+      "success": 0.0,
+      "n": 50,
+      "mean_steps": 400.0,
+      "outcomes": {
+        "never_grasped": 24,
+        "dropped": 26
+      }
+    },
+    "novel_clutter": {
+      "success": 0.04,
+      "n": 50,
+      "mean_steps": 389.14,
+      "outcomes": {
+        "dropped": 23,
+        "never_grasped": 25,
+        "success": 2
+      }
+    },
+    "novel_goal_color": {
+      "success": 0.04,
+      "n": 50,
+      "mean_steps": 389.08,
+      "outcomes": {
+        "dropped": 24,
+        "never_grasped": 24,
+        "success": 2
+      }
+    }
+  },
+  "summary": {
+    "base_mean": 0.10666666666666667,
+    "novel_mean": 0.030000000000000002
+  }
+}
