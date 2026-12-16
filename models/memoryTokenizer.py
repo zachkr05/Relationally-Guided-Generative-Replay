@@ -3,23 +3,25 @@ import torch.nn as nn
 
 from .sceneGraphEncoder import SceneGraphEncoder
 
-
 class MemoryTokenizer(nn.Module):
     def __init__(self, node_dim, edge_dim, state_dim, action_dim,
                  contact_dim, reward_dim=1, d_model=128, max_steps=512,
                  stride=8, nhead=4, num_layers=4, dropout=0.1):
         super().__init__()
+
         if max_steps < 1 or stride < 1:
             raise ValueError('max_steps and stride must be positive')
         self.max_steps = max_steps
         self.stride = stride
         self.graph_encoder = SceneGraphEncoder(node_dim, edge_dim, d_model)
+
         input_dim = d_model + state_dim + action_dim + contact_dim + reward_dim
         self.input_proj = nn.Sequential(
             nn.Linear(input_dim, d_model),
             nn.GELU(),
             nn.Linear(d_model, d_model),
         )
+
         self.pos_emb = nn.Embedding(max_steps, d_model)
         layer = nn.TransformerEncoderLayer(
             d_model=d_model, nhead=nhead, dim_feedforward=4 * d_model,
@@ -35,6 +37,7 @@ class MemoryTokenizer(nn.Module):
     def forward(self, nodes, edges, robot_state, prev_action, contacts,
                 reward, node_mask=None, edge_mask=None, timestamps=None,
                 step_mask=None, first_step=None):
+        
         """
         step_mask:  (B, T) bool, True for real steps, when shorter episodes
                     are padded at the end.
@@ -42,14 +45,18 @@ class MemoryTokenizer(nn.Module):
                     Training draws it at random so that all max_steps
                     position embeddings get trained, not only the first ones.
         """
+
         B, T = robot_state.shape[:2]
+
         if not 1 <= T <= self.max_steps:
             raise ValueError(f'Episode of {T} steps; the tokenizer takes 1 to {self.max_steps}')
 
         steps = torch.arange(T, device=robot_state.device)
+
         if step_mask is None:
             step_mask = torch.ones(B, T, dtype=torch.bool, device=steps.device)
         lengths = step_mask.sum(dim=1)
+
         if (lengths < 1).any() or not torch.equal(step_mask, steps < lengths[:, None]):
             raise ValueError('step_mask must have the real steps first and the padding last')
 
@@ -57,6 +64,7 @@ class MemoryTokenizer(nn.Module):
         if first_step is not None:
             if (first_step < 0).any() or (first_step + lengths > self.max_steps).any():
                 raise ValueError('first_step puts part of an episode outside max_steps')
+            
             # the clamp only concerns padding
             positions = (positions + first_step[:, None]).clamp(max=self.max_steps - 1)
 

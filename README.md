@@ -1,4 +1,4 @@
-# Relationally Guided Gnerative Replay
+# Relationally Guided Generative Replay
 
 This is the code for the MuJoCo pick-and-place environment, a randomized scripted expert, an episodic scene-graph data generator, memory-model module, and a behavior-cloning pilot.
 
@@ -89,9 +89,9 @@ The collection should go to `~/data/novel_fewshot/<scenario>`.
 
 ---
 #### Seeing how a simple behavior-cloning policy does in the continual-learning loop
-This section is to show how the application of our method practice, and outline the problem that we are trying to solve by using small experiments built from our pilot tests.
+This section is to show how the application of our method in practice, and outline the problem that we are trying to solve by using small experiments built from our pilot tests.
 
-This section is also to help with debugging for the pipeline (rather than using a heavier model first, like π0.5). Once the pipeline works, we training with π0.5 can be used.
+This section is also to help with debugging for the pipeline (rather than using a heavier model first, like π0.5). Once the pipeline worked, we went forward with π0.5.
 
 `train_behavior_cloning.py` trains a small NN by behavior cloning (it copies the expert's actions):
 - The input is 17 values: the gripper state, the cube's starting position and goal position, and the vectors from the gripper to each position.
@@ -159,5 +159,4 @@ python evaluate_policy.py --compare results/base.json results/ft_swapped.json re
 In a trial run, the base policy scored 0% on the swapped scene. Fine-tuning alone reached 78% but dropped all three base tasks to 0%. Replay reached 98-100% and kept the base tasks at 93-98% (three training seeds).
 
 **Experiment 5.** Memory novelty. Can the memory tokenizer tell that it has never seen a scene, such as `novel_scene_swapped` or a yellow cylinder with a purple goal? Commands and details are in `MEMORY_NOVELTY_README.md`.
-
 ---
