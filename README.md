@@ -45,31 +45,29 @@ and make sure that then conda env is not using the system's Python; instead, cal
 ### 0. Environment: `pick_place_env.py`
 
 To watch the expert act just in the base_red_cube task, run:
-
 ```bash
 python pick_place_env.py --scenario base_red_cube --view
 ```
 
 To run the expert in 20 episodes of the base_red_cube, to check success rate:
-
 ```bash
 python pick_place_env.py --scenario base_red_cube --episodes 20
 ```
 
 ---
-### Preliminary tests: Colleting demos
+#### 1. Pilot tests
 
+#### Collecting demos
 For collecting 20 demos (on novel_cylinder task) from the scripted expert (which saves robot state, actions, camera images, and scene graph):
-
 ```bash
 python pick_place_env.py --scenario novel_cylinder --collect 20 --render --out data/
 ```
 which should save each episode to `~/data`.
 
 ---
-### Collecting a real base dataset
+#### Collecting a real base dataset
 
-For pre-training, 170 episodes per base scenario (base_red_cube, base_blue_cube, base_red_with_distractor) should work.
+For pre-training, 170 episodes per base scenario (base_red_cube, base_blue_cube, base_red_with_distractor) were collected.
 
 To do a collection in the command line:
 ```bash
@@ -79,8 +77,7 @@ done
 ```
 The collection should go to `~/data/base_train/<scenario>`.
 
-
-For the novel scenarios, a held-out set of 5-10 demos might work (to match few-shot setup from proposal). Please use different `--seed` values so that the novel sets don't overlap.
+For the novel scenarios, a held-out set of 5-10 demos were used. Different `--seed` values were used so that the novel sets don't overlap.
 
 For a collection in the command line:
 ```bash
@@ -90,41 +87,38 @@ done
 ```
 The collection should go to `~/data/novel_fewshot/<scenario>`.
 
-
-**Note.** Maybe consider making a `build_dataset.py` file for reproducibility later?
-
 ---
-### 3. Seeing how a simple behavior-cloning policy does in the continual-learning loop
-This will help for debugging, rather than using a heavier model first (π0.5). Once the pipeline works, we can switch to training with π0.5.
+#### Seeing how a simple behavior-cloning policy does in the continual-learning loop
+This section is to show how the application of our method practice, and outline the problem that we are trying to solve by using small experiments built from our pilot tests.
 
+This section is also to help with debugging for the pipeline (rather than using a heavier model first, like π0.5). Once the pipeline works, we training with π0.5 can be used.
 
 `train_behavior_cloning.py` trains a small NN by behavior cloning (it copies the expert's actions):
 - The input is 17 values: the gripper state, the cube's starting position and goal position, and the vectors from the gripper to each position.
 - The output is a direction to move + open/close.
-- It also holds out 10% of the episodes for validation (validation score is not inflated by near-duplicate timesteps)
+- It also holds out 10% of the episodes for validation
 
 `evaluate_policy` runs a checkpoint on all 9 of the scenarios (50 episodes each):
 - Seeds: episode i of scenario k uses 500_000 + k * 1000 + i, where k is the scenario's index in SCENARIOS. 
 - Training data never uses seeds >= 500_000, so evaluation layouts are always unseen, and every checkpoint is evaluated on exactly the same layouts.
 
-Experiment 1. Train and evaluate the base policy:
+**Experiment 1.** Train and evaluate the base policy:
 ```bash
 python evaluate_policy.py --expert --out results/expert.json
 python train_behavior_cloning.py --data data/base_train --out checkpoint/base.pt
 python evaluate_policy.py --ckpt checkpoint/base.pt --out results/base.json
 ```
-
 Here, the novel_small scenario is the one with the lowest success rate. This makes sense, as it is the one scenario that requires different behavior, so adaptation and forgetting may show up here.
 
-Experiment 2. Continue with naive fine-tuning on this novel scenario:
+**Experiment 2.** Continue with fine-tuning on this novel scenario:
 ```bash
 python train_behavior_cloning.py --data data/novel_fewshot/novel_small --init checkpoint/base.pt \
        --epochs 100 --lr 3e-4 --out checkpoint/ft_small.pt
 python evaluate_policy.py --ckpt checkpoint/ft_small.pt --out results/ft_small.json
 ```
-The novel_small success rate should sky-rocket, while all the other sucess rates remain small and close to zero. All it took was 10 demos. This drop is  **catastrophic forgetting**.
+The novel_small success rate should sky-rocket, while all the other sucess rates remain small and close to zero. All it took was 10 demos; this drop is  **catastrophic forgetting**.
 
-Experiment 3. Train and evaluate experience replay baseline (same fine-tuning, half of each batch in real base demos)
+**Experiment 3.** Train and evaluate experience replay baseline (same fine-tuning, half of each batch in real base demos):
 ```bash
 python train_behavior_cloning.py --data data/novel_fewshot/novel_small --replay data/base_train \
        --init checkpoint/base.pt --epochs 100 --lr 3e-4 --out checkpoint/er_small.pt
