@@ -8,6 +8,7 @@ __pycache__/
 
 #data
 data/memory_train
+/data/memory_novelty
 # Distribution / packaging
 .Python
 build/

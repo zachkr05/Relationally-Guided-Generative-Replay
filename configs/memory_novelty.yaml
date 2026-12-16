@@ -1,0 +1,88 @@
+# Memory-novelty experiment. Every script reads this file; see MEMORY_NOVELTY_README.md.
+
+paths:
+  data: data/memory_novelty
+  checkpoints: checkpoint/memory_novelty
+  results: results/memory_novelty
+
+data:
+  # scenes of the three base scenarios recorded with the current expert, one episode per scene
+  familiar_scenes: {train: 300, val: 60, cal: 120, test: 150, support: 120}
+  # scenes per varied condition; they reuse the familiar scenes above, so each episode has a familiar twin
+  varied_scenes: {val: 20, test: 50, support: 40}
+  # how the existing demos are divided, by scene (red and blue demos that share a layout stay together)
+  demo_split: {train: 0.6, val: 0.1, cal: 0.15, test: 0.15}
+  swapped_split: {val: 40, test: 100, support: 60}
+  seed: 0
+
+model:
+  d_model: 128
+  nhead: 4
+  num_layers: 4
+  dropout: 0.1
+  stride: 8
+  max_steps: 512
+
+training:
+  seeds: [0, 1, 2, 3, 4]
+  epochs: 60
+  batch_episodes: 16
+  lr: 1.0e-3
+  grad_clip: 1.0
+  horizons: [5, 10]             # steps ahead for the future-state and relation-change heads
+  random_first_step: true       # random position offsets, so that all max_steps position embeddings get trained
+  use_reward: false             # the reward marks the last step of a success, i.e. it is the outcome label
+  loss_weights: {state: 1.0, target: 1.0, goal: 1.0, relations: 1.0, contacts: 1.0, grasp: 1.0,
+                 future_state: 1.0, relation_change: 1.0}
+
+detectors:
+  k: [10, 20, 50, 100]
+  ranks: [2, 4, 8, 16, 32]
+  explained_variance: [0.90, 0.95, 0.99]
+  pca_variance: [0.90, 0.95, 0.99]
+  mahalanobis_shrinkage: [0.001, 0.01, 0.1]
+  val_step: 4                   # hyperparameters are chosen on every 4th validation step, for every method alike
+
+calibration:
+  alpha: 0.05
+
+evaluation:
+  bootstrap: 1000
+  untrained_seeds: [0, 1, 2, 3, 4]
+
+probes:
+  steps_per_episode: 24
+  mlp_hidden: 64
+  l2: [0.0001, 0.001, 0.01]     # tried for the linear probe, on a quarter of the support scenes
+  position_scenes: 60
+
+# Categories: A familiar, B new values of familiar factors, C candidate missing factors.
+# swapped and very_ood are reported on their own and not assigned to a category in advance.
+conditions:
+  familiar:        {category: A, label: Familiar (held-out scenes)}
+  familiar_rerun:  {category: A, label: "Familiar (training scenes, new runs)"}
+  familiar_demos:  {category: A, label: Familiar (held-out existing demos)}
+  object_position: {category: B, label: Object outside its usual area}
+  goal_position:   {category: B, label: Goal outside its usual area}
+  slow_motion:     {category: B, label: Slower than in training}
+  more_objects:    {category: B, label: Three distractors instead of one}
+  scene_swapped:   {category: swapped, label: novel_scene_swapped}
+  very_ood:        {category: very_ood, label: Yellow cylinder and purple goal}
+  stacked:         {category: C, label: Target on top of another object}
+  goal_occupied:   {category: C, label: Distractor on the goal}
+  wrong_object:    {category: C, label: Distractor picked up instead, event: true}
+  grasp_failure:   {category: C, label: Grasp fails, event: true}
+  repeated_grasp:  {category: C, label: "Grasp fails, then retried", event: true}
+  object_slip:     {category: C, label: Object slips out mid-carry, event: true}
+  dragged:         {category: C, label: Slid along the table, event: true}
+  put_back_first:  {category: C, label: "Picked up, put back, picked up again", event: true}
+  # controls: familiar behaviour that a good detector should not flag
+  wrong_object_twin: {category: control, label: Familiar with the distractor near the target}
+  familiar_shifted:  {category: control, label: Familiar episodes moved 200 positions later}
+  # the repo's few-shot demos, recorded with the earlier expert and compared with familiar_demos
+  demo_cylinder:   {category: demos, label: novel_cylinder demos}
+  demo_goal_color: {category: demos, label: novel_goal_color demos}
+  demo_heavy:      {category: demos, label: novel_heavy demos}
+  demo_small:      {category: demos, label: novel_small demos}
+  demo_slippery:   {category: demos, label: novel_slippery demos}
+  demo_clutter:    {category: demos, label: novel_clutter demos}
