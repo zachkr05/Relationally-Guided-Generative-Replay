@@ -20,10 +20,11 @@ The repo layout is as follows:
 ├── memory_train.tar.xz.sha256 # checksum for the memory dataset archive
 └── requirements.txt
 ```
+TODO: update diagram for latest repo updates!
 
 ---
 
-### 0. Setup:
+### Setup:
 
 First, create a conda environment with `Python 3.8`:
 ```bash
@@ -39,16 +40,9 @@ export MUJOCO_GL=egl
 and make sure that then conda env is not using the system's Python; instead, call the env's python directly at `~/miniforge3/envs/relatGuideGenReply/bin/python`.
 
 
-
-
-
 ---
 
-The pick-and-place environment file is:
-
-```
-pick_place_env.py
-```
+### 0. Environment: `pick_place_env.py`
 
 To watch the expert act just in the base_red_cube task, run:
 
@@ -63,7 +57,7 @@ python pick_place_env.py --scenario base_red_cube --episodes 20
 ```
 
 ---
-### 1. Collecting demos
+### Preliminary tests: Colleting demos
 
 For collecting 20 demos (on novel_cylinder task) from the scripted expert (which saves robot state, actions, camera images, and scene graph):
 
@@ -73,7 +67,7 @@ python pick_place_env.py --scenario novel_cylinder --collect 20 --render --out d
 which should save each episode to `~/data`.
 
 ---
-### 2. Collecting a real base dataset
+### Collecting a real base dataset
 
 For pre-training, 170 episodes per base scenario (base_red_cube, base_blue_cube, base_red_with_distractor) should work.
 
@@ -143,7 +137,5 @@ Now compare the all three experiments:
 python evaluate_policy.py --compare results/base.json results/ft_small.json results/er_small.json
 ```
 Forgetting for the experience replay is around -46%, which is better than -100%. This also proves that there is room for improvement in our real method to improve the sucess rates across the board.
-
-Next step is to build the diffusion model.
 
 ---
