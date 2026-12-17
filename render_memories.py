@@ -169,7 +169,8 @@ def open_video(path: Path, width: int, height: int, fps: int):
                             stdin=subprocess.PIPE)
 
 
-def write_video(path: Path, stage: Stage, title: str, rows: list, note: str, args) -> Path:
+def write_video(path: Path, stage: Stage, title: str, rows: list, note: str, args,
+                captions: tuple = ("cube on goal", "cube not on goal")) -> Path:
     """rows: [(label, [episodes])]. Every panel plays its episode, then holds its last frame."""
     W, H, label_w, title_h, cap_h = args.width, args.height, 210, 64, 26
     K = max(len(eps) for _, eps in rows)
@@ -197,8 +198,7 @@ def write_video(path: Path, stage: Stage, title: str, rows: list, note: str, arg
                 if t >= len(ep["grip"]) - 1:                   # episode over: show its outcome
                     ok = ep["on_goal"]
                     draw.rectangle((x + 6, y + H + 3, x + W - 6, y + H + cap_h - 3), fill=GREEN if ok else RED)
-                    draw.text((x + 12, y + H + 5), "cube on goal" if ok else "cube not on goal",
-                              fill=(255, 255, 255), font=f_small)
+                    draw.text((x + 12, y + H + 5), captions[0 if ok else 1], fill=(255, 255, 255), font=f_small)
         for i, line in enumerate(notes):
             draw.text((12, height - 6 - 20 * (len(notes) - i)), line, fill=(90, 90, 90), font=f_small)
         if t == T - 1:

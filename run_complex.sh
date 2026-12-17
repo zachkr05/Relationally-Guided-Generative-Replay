@@ -4,6 +4,7 @@
 #     bash run_complex.sh gate                          # collect scenes, check the frozen tokenizer (minutes)
 #     bash run_complex.sh train                         # update on every scenario
 #     bash run_complex.sh train keep_out goal_occupied  # or only on these
+#     bash run_complex.sh video                         # film the robot before and after each update
 #
 # gate   records two layouts per scenario: a is trained on, b is never trained on. Then it prints how
 #        many real rollouts are still solved after a round trip through the tokenizer. Leave out of
@@ -13,6 +14,9 @@
 #   ours           generated old memories, used to hold the pre-update predictions (as in run_table.sh)
 #   none           no replay, same novel exposure (500 x 64 = 2000 x 16)
 #   real           stored old episodes (upper bound)
+#
+# video  deploys the memories of seed 0 of "ours" in physics, before and after the update, on layouts a
+#        and b and on old scenes. Writes videos/deploy/<scenario>/.
 #
 # Finished runs are skipped. SEEDS="0" bash run_complex.sh train  runs one seed.
 set -eu
@@ -62,5 +66,10 @@ train)
           --out "results/complex/${sc}_$layout.json"
     done
   done ;;
-*) echo "usage: bash run_complex.sh gate|train [scenario ...]"; exit 1 ;;
+video)
+  for sc in $SCENARIOS; do
+    python deploy_memories.py --before "$BASE" --after "checkpoint/complex/${sc}_ours_s0/last.pt" \
+        --novel "data/complex/${sc}_a" "data/complex/${sc}_b" --out "videos/deploy/$sc"
+  done ;;
+*) echo "usage: bash run_complex.sh gate|train|video [scenario ...]"; exit 1 ;;
 esac
