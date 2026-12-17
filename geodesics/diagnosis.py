@@ -69,6 +69,15 @@ def own_past(left, scene, gap):
     return out
 
 
+def position(scene):
+    """(n,) how many samples of the same episode come before each one."""
+    out, scene = np.zeros(len(scene), dtype=int), np.asarray(scene)
+    for s in np.unique(scene):
+        rows = np.flatnonzero(scene == s)
+        out[rows] = np.arange(len(rows))
+    return out
+
+
 def per_scene(squared, scene):
     """Mean over the samples of every scene, in the order of np.unique."""
     _, index = np.unique(scene, return_inverse=True)
@@ -116,8 +125,8 @@ def diagnose(new, familiar, decoder, cfg, gap=None):
 
     tau, rho_q and rho_qc are the mean squared displacement: all of it, what the footpoint leaves, and what footpoint and
     context leave, each divided by the same quantity of familiar samples. left_q and left_qc are the shares of the excess
-    (tau - 1) that remain. The context is new.context if the samples have one. With a gap it is the episode itself: see
-    own_past. Without either, the last step is skipped and modulation is not told apart from a new coordinate.
+    (tau - 1) that remain. The context is new.context if the samples have one. With a gap it is the episode itself (see
+    own_past), and samples too early to have a context are left out of the last step. Without either, the last step is skipped and modulation is not told apart from a new coordinate.
     """
     k = min(cfg["k"], len(np.unique(new.scene)) - 1, len(np.unique(familiar.scene)) - 1)
     size = lambda v: (v ** 2).sum(1)
@@ -137,7 +146,10 @@ def diagnose(new, familiar, decoder, cfg, gap=None):
         out["left_qc"], out["p_rho_qc"] = max(out["rho_qc"] - 1, 0) / excess, larger(rest_c, rest0, cfg["draws"])
     elif gap is not None:
         left, left0 = new.v - predicted(new, rows), familiar.v - predicted(familiar, rows0)
-        rest_c, rest0_c = (per_scene(size(v - own_past(v, d.scene, gap)), d.scene) for v, d in ((left, new), (left0, familiar)))
+        def after_context(v, scene):                    # only samples whose context rests on at least `gap` earlier ones
+            late = position(scene) >= 2 * gap
+            return per_scene(size(v - own_past(v, scene, gap))[torch.as_tensor(late, device=v.device)], np.asarray(scene)[late])
+        rest_c, rest0_c = after_context(left, new.scene), after_context(left0, familiar.scene)
         out["rho_qc"] = rest_c.mean() / rest0_c.mean()
         out["left_qc"], out["p_rho_qc"] = max(out["rho_qc"] - 1, 0) / excess, larger(rest_c, rest0_c, cfg["draws"])
     if out["p_tau"] > cfg["alpha"] or tau < cfg["least_change"]:

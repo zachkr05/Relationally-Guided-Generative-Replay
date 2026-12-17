@@ -146,12 +146,16 @@ class Learner:
         shape, motion = per_scene(squared / base.noise, episode), self._surprise(0, codes, episode)
         limit = lambda scores: cusum_limit(scores, c["slack"], c["length"], c["alpha"])
         self.usual = [(shape.mean(), shape.std(), limit(shape)), (motion.mean(), motion.std(), limit(motion))]
+        self.levels = [self.usual[1][:2]]           # surprise (mean, std) of every motion model on its own regime
         self.alarms, self.waiting, self.reason = [self._cusum(0), self._cusum(1)], None, None
         self.frozen = Cusum(*self.usual[0][:2], c["slack"], self.usual[0][2])       # for comparison: never adapts
 
     def _cusum(self, which):
         mean, std, limit = self.usual[which]
-        std = max(std, self.surfaces[self.active[0]].wobble) if which == 0 else std
+        if which == 0:
+            std = max(std, self.surfaces[self.active[0]].wobble)
+        else:
+            mean, std = self.levels[self.active[1]]
         return Cusum(mean, std, self.cfg["stream"]["slack"], limit)
 
     def _surprise(self, motion, codes, episode):
@@ -216,16 +220,32 @@ class Learner:
             event = f"recall {self.surfaces[best].name}"
         self.active[0] = best
         codes = self.surfaces[best].explain(x, self.starts(x), self.zero, self.cfg["solver"])[0][:, :self.model.d]
-        mean, std, _ = self.usual[1]
-        levels = [float(self._surprise(m, codes, episode).mean()) for m in range(len(self.motions))]
-        if min(levels) > mean + c["known_motion"] * std:
-            fit, check = episode % 4 != 3, episode % 4 == 3
-            self.motions.append(fit_transitions(codes[fit], episode[fit], codes[check], episode[check], self.cfg["transitions"]))
-            event, levels = (event + ", new motion").strip(", "), levels + [-math.inf]
-        elif int(np.argmin(levels)) != self.active[1]:
+        found = [float(self._surprise(m, codes, episode).mean()) for m in range(len(self.motions))]
+        known = [m for m, (mean, std) in enumerate(self.levels) if found[m] <= mean + c["known_motion"] * std]
+        if not known:
+            known = [self._learn_motion(codes, episode)]
+            event, found = (event + ", new motion").strip(", "), found + [-math.inf]
+        choice = min(known, key=lambda m: found[m])
+        if choice != self.active[1] and found[choice] > -math.inf:
             event = (event + ", recall motion").strip(", ")
-        self.active[1] = int(np.argmin(levels))
+        self.active[1] = choice
         return event or "kept"
+
+    def _learn_motion(self, codes, episode):
+        """Adds a motion model fitted to three quarters of the episodes. Returns its index.
+
+        A model of a few episodes is less sharp than the familiar one. It is therefore compared with its own level; with the
+        familiar level it would raise an alarm in its own regime forever. The level comes from four such models, each
+        scored on the quarter of the episodes that it was not fitted to. The last of them is kept.
+        """
+        own, index = [], len(self.motions)
+        for part in range(4):
+            fit, check = episode % 4 != part, episode % 4 == part
+            self.motions[index:] = [fit_transitions(codes[fit], episode[fit], codes[check], episode[check], self.cfg["transitions"])]
+            own.extend(self._surprise(index, codes[check], episode[check]))
+        spread = np.std(own, ddof=1) * math.sqrt(1 + 1 / len(own))
+        self.levels.append((float(np.mean(own)), max(self.levels[0][1], float(spread))))
+        return index
 
     def grow(self, verdict, x, episode, z, k):
         """Adds a surface fitted to three quarters of the episodes and calibrated on the others. Returns its index."""

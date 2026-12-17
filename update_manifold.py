@@ -37,7 +37,7 @@ from geodesics.readout import fit_readout, losses
 from geodesics.solver import nearest_fit, tangent
 from geodesics.summary import groups, load_runs
 from geodesics.transitions import fit_transitions, pairs
-from geodesics.updates import linear_step, retrain, split_change, tilt, update
+from geodesics.updates import linear_step, projector, retrain, split_change, tilt, update
 from novelty.calibration import episode_scores, p_values
 from novelty.metrics import interval, scene_draws, wins
 from novelty.representation_probes import features
@@ -45,7 +45,7 @@ from novelty.representation_probes import features
 NONE, CURRENT = "No update", "Normal coordinate, one shared direction (current)"
 FIELD, MODULATED = "Normal coordinate, direction varies with the code", "Modulation, context inferred"
 ACTION = {"no change": NONE, "bend": MODULATED, "modulate": MODULATED, "expand": FIELD}      # what each verdict leads to
-CHOSEN = "Chosen by the diagnosis"
+CHOSEN, TOKEN = "Chosen by the diagnosis", "Frozen token (no manifold)"
 
 
 def settings(path):
@@ -86,14 +86,37 @@ def nearest(reference, manifold, x, solver):
     return parts[0]._replace(z=z, q=q, distance=(x - q).norm(dim=1))
 
 
+def plant(data, decoder, kind, seed=0):
+    """Real familiar displacements plus a known change of the same mean square, so tau is about 2.
+
+    A control: which verdict does a change get whose cause is known, with this many scenes and codes of this dimension?
+    """
+    g = torch.Generator().manual_seed(seed)
+    draw = lambda *shape: torch.randn(*shape, generator=g, dtype=torch.float64).to(data.v)
+    size, direction = data.v.pow(2).sum(1).mean().sqrt(), draw(data.v.shape[1], 1)
+    normal = (direction - projector(tangent(decoder, data.z)) @ direction)[:, :, 0]
+    if kind == "bend":                                          # one slow wave over the codes, which have unit variance
+        w = draw(data.z.shape[1])
+        amount = 2 ** 0.5 * torch.sin(data.z @ (w / w.norm()) + 3.14 * draw(1))
+    elif kind == "offset per episode":
+        _, episode = np.unique(data.scene, return_inverse=True)
+        amount = draw(episode.max() + 1)[torch.as_tensor(episode.reshape(-1), device=data.v.device)]
+    else:                                                       # a factor that nothing here predicts
+        amount = draw(len(data.v))
+    amount = amount / amount.pow(2).mean().sqrt()
+    return data._replace(v=data.v + size * amount[:, None] * normal / normal.norm(dim=1, keepdim=True))
+
+
 def diagnose_conditions(run, u, d, limits):
     r, reference = u["real"], run.reference("full_rate", "all")
     manifold, rng, rows = reference.manifold(d), np.random.default_rng(0), []
     cloud = manifold.decoder(manifold.codes[torch.as_tensor(rng.permutation(len(manifold.codes))[:4000], device=run.device)][:, None])[:, 0]
     get = lambda name, split, n: displaced(run, reference, manifold, first_episodes(load_condition(run.cfg, run.base, name, split), n), r["every_step"], u["solver"])
     familiar = get("familiar", "cal", None)
-    for condition in r["diagnosis_conditions"]:
-        new = get(condition, "support", limits["support"])
+    plain = get("familiar", "support", limits["support"])
+    planted = {f"planted: {kind}": plant(plain, manifold.decoder, kind) for kind in ("bend", "offset per episode", "new factor")}
+    for condition in [*planted, *r["diagnosis_conditions"]]:
+        new = planted[condition] if condition in planted else get(condition, "support", limits["support"])
         some = torch.as_tensor(rng.permutation(len(new.z))[:400], device=run.device)
         reach, distance = local_reach(manifold.decoder, new.z[some], cloud), new.v[some].norm(dim=1)
         rows.append({"condition": condition, "d": d, **diagnose(new, familiar, manifold.decoder, u["diagnosis"], r["gap"]),
@@ -248,13 +271,13 @@ def run_condition(run, u, condition, d, limits):
                 add(name, "readout of the old codes", p, loss(fixed, x[p][:, :d], sets[p]), seed)
         predict = fit_readout(torch.cat([token["train"], token["support"]]), labels, defined, balanced, all_scenes, a["readout"], seed)
         for p in ("new", "familiar"):
-            add("Frozen token (no manifold)", "readout, trained again", p, loss(predict, token[p], sets[p]), seed)
+            add(TOKEN, "readout, trained again", p, loss(predict, token[p], sets[p]), seed)
     for p in ("new", "familiar"):
         for name, f in found[p].items():
             add(name, "squared distance", p, f["distance"] ** 2 / usual)
             add(name, "frozen heads", p, f["heads"])
         x, context, _ = whole(sets[p], run, lam)
-        add("Frozen token (no manifold)", "frozen heads", p, sets[p].head_losses(run, np.arange(len(x)), context(x[:, None])[:, 0]))
+        add(TOKEN, "frozen heads", p, sets[p].head_losses(run, np.arange(len(x)), context(x[:, None])[:, 0]))
     z = found["familiar"][NONE]["coordinates"].to(run.device)
     unit, geometry = usual ** 0.5, []
     for name, decoder in {**decoders, "Modulation, context given": modulated}.items():
@@ -472,7 +495,8 @@ def summarize(cfg, base, out, current):
             table = g[["tau", "p_tau", "rho_q", "rho_qc", "left_q", "left_qc", "directions", "distance", "reach", "beyond_reach"]].mean()
             table["verdicts"] = g.verdict.agg(lambda v: ", ".join(f"{a} {n}" for a, n in v.value_counts().items()))
             table.to_csv(out / "diagnosis_table.csv", float_format="%.4g")
-            print(f"\nDiagnosis of the support episodes, {t.run.nunique()} tokenizer(s)\n{table.round(3).to_string()}")
+            print(f"\nDiagnosis of the support episodes, {t.run.nunique()} tokenizer(s). \"planted\" is a synthetic change of real familiar states\n"
+                  f"{table.round(3).to_string()}")
         if finished("updates.csv.gz"):
             t = load_runs(out, "updates.csv.gz")
             if finished("diagnosis.csv"):
@@ -480,7 +504,7 @@ def summarize(cfg, base, out, current):
                 key = pd.MultiIndex.from_frame(t[["run", "d", "condition"]])
                 act = pd.Series(verdict.reindex(key).to_numpy(), index=t.index).map(ACTION)
                 t = pd.concat([t, t[t["update"] == act].assign(update=CHOSEN)])
-            table = differences(t, ["d", "condition", "test", "measure"], "update", {"minus_none": NONE, "minus_current": CURRENT})
+            table = differences(t, ["d", "condition", "test", "measure"], "update", {"minus_none": NONE, "minus_current": CURRENT, "minus_token": TOKEN})
             table.to_csv(out / "updates_table.csv", index=False, float_format="%.4f")
             shape = load_runs(out, "geometry.csv").groupby(["d", "condition", "update"], sort=False)[["slide", "normal_change", "tilt_95", "seconds"]].mean()
             shape.to_csv(out / "geometry_table.csv", float_format="%.4g")
@@ -492,6 +516,8 @@ def summarize(cfg, base, out, current):
                     row[f"{r['test']}: {short}"] = f"{r['value']:.3f}"
                     if r["test"] == "new" and short in ("readout", "heads"):
                         row[f"{short}, minus current"] = brackets(r, "minus_current")
+                        if short == "readout":
+                            row["readout, minus token"] = brackets(r, "minus_token")
                     if r["test"] == "familiar" and short == "heads":
                         row["familiar heads, minus none"] = brackets(r, "minus_none")
                 print(f"\n{condition}, d = {d}: lower is better, distances relative to familiar validation states\n{pd.DataFrame.from_dict(lines, orient='index').fillna('').to_string()}")
@@ -529,7 +555,7 @@ def motion_tables(cfg, base, out, current):
     t = pd.concat([t, both.assign(method="distance and motion")[list(t.columns)]])
     t = t[t.split == "test"]
     plain = [c for c in dict.fromkeys(t.condition) if "backwards" not in c]
-    sides = {**groups(cfg, base, plain), "familiar, played backwards": (["familiar, played backwards"], ["familiar"])}
+    sides = {"false alarms (familiar)": (["familiar"], ["familiar"]), **groups(cfg, base, plain), "familiar, played backwards": (["familiar, played backwards"], ["familiar"])}
     rows = []
     for name, (novel, usual) in sides.items():
         base_wins = None

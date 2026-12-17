@@ -17,7 +17,7 @@ import torch
 import yaml
 
 from geodesics.contexts import Cusum, Learner, Surface, away, choose_contexts, cusum_limit, follow
-from geodesics.diagnosis import Displaced, diagnose, local_reach, neighbours, own_past, predicted
+from geodesics.diagnosis import Displaced, diagnose, local_reach, neighbours, own_past, position, predicted
 from geodesics.downstream import Informed, PredictionHeads
 from geodesics.manifold import SmoothAutoencoder, fit_manifold
 from geodesics.metric import Everywhere, PullbackMetric
@@ -27,7 +27,7 @@ from geodesics.transitions import fit_transitions, pairs
 from geodesics.updates import (Modulated, Reweighted, linear_step, projector, shape_derivative, shell_energy, split_change, tilt,
                                update)
 from evaluate_normal_geodesics import load_config, scored_conditions
-from update_manifold import NONE, differences, foretold, settle
+from update_manifold import NONE, differences, foretold, plant, settle
 from tests.test_memory_novelty import fake_episodes
 from train_memory_tokenizer import Decoders
 
@@ -270,6 +270,16 @@ class TestDiagnosis(unittest.TestCase):
         torch.testing.assert_close(out[9], left[:5].mean(0))
         torch.testing.assert_close(out[25], left[18:21].mean(0))
 
+    def test_planted_changes_get_the_right_verdict(self):
+        plain = self.sample(self.nothing, scenes=40, steps=40, seed=1)
+        self.assertEqual(position(plain.scene)[38:43].tolist(), [38, 39, 0, 1, 2])
+        for kind, verdict in (("bend", "bend"), ("offset per episode", "modulate"), ("new factor", "expand")):
+            data = plant(plain, self.decoder, kind)
+            torch.testing.assert_close((data.v - plain.v)[:, :2], torch.zeros(1600, 2, dtype=double), atol=1e-12, rtol=0)
+            out = diagnose(data, self.sample(self.nothing, steps=40), self.decoder, CFG["diagnosis"], 3)
+            self.assertAlmostEqual(out["tau"], 2, delta=0.2)
+            self.assertEqual(out["verdict"], verdict)
+
     def test_reach_of_a_circle_is_its_radius(self):
         circle = Everywhere(lambda z: 1.7 * torch.cat([z.cos(), z.sin()], -1))
         z = torch.linspace(0, 2 * math.pi, 401, dtype=double)[:-1, None]
@@ -425,6 +435,27 @@ class TestStream(unittest.TestCase):
         pick, _, squared = learner.infer(torch.cat([episode(0.6), episode()]), np.repeat([0, 1], 25))
         self.assertGreater((pick[10:25] == 1).mean(), 0.8)
         self.assertGreater((pick[35:] == 0).mean(), 0.8)
+
+
+    def test_a_new_motion_raises_one_alarm_and_is_remembered(self):
+        """The states stay the same and only the order of time is reversed. The new model must not alarm in its own regime."""
+        g = np.random.default_rng(0)
+        def episode(turn=1, steps=40):
+            a = g.uniform(0, 2 * math.pi) + turn * np.cumsum(0.2 + 0.1 * g.normal(size=steps))
+            r = 0.7 + 0.1 * g.normal(size=steps)
+            x = np.stack([r * np.cos(a), r * np.sin(a), 0.3 * np.sin(2 * r * np.cos(a)), 0 * a, 0 * a, 0 * a], 1)
+            return torch.as_tensor(x + 0.02 * g.normal(size=x.shape))
+        many = lambda n: (torch.cat([episode() for _ in range(n)]), np.repeat(np.arange(n), 40))
+        (train, e_train), (val, e_val), (cal, e_cal) = many(80), many(20), many(40)
+        m = fit_manifold(train, val, 2, {"hidden": 32, "batch": 512, "lr": 3e-3, "steps": 1000})
+        motion = fit_transitions(m.codes, e_train, m.encode(val), e_val, {**CFG["transitions"], "steps": 600})
+        learner = Learner(m.model, (cal, e_cal, e_cal), motion, CFG, m.zero)
+        for i, turn in enumerate([1] * 10 + [-1] * 40 + [1] * 30):
+            learner.observe(episode(turn), i)
+        events = [(a["episode"], a["event"]) for a in learner.log if a["event"]]
+        self.assertEqual([e for _, e in events], ["motion alarm", "new motion", "motion alarm", "recall motion"], events)
+        self.assertTrue(10 <= events[0][0] <= 13 and 50 <= events[2][0] <= 56, events)
+        self.assertEqual(len(learner.surfaces), 1)
 
 
 class TestScript(unittest.TestCase):
