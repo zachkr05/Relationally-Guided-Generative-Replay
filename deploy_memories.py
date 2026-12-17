@@ -19,10 +19,11 @@ Writes to OUT:
   deploy.json       success of every attempt
 plus a PNG of each video's last frame. Attempts are shown in the order they were drawn, never picked by outcome.
 
-"tokenizer limit" in the output is the success of the scene's own successful expert episodes after one pass through the
-frozen tokenizer, deployed the same way. The update does not change the tokenizer, so if the limit is near zero, even a
-perfect memory would fail on that scene. Following the recorded expert paths succeeds in 97 to 100% of episodes, still
-in 62 to 100% if the path is shifted by 2 cm, and never at 4 cm.
+"expert via tokenizer" in the output is the success of the scene's own successful expert episodes after one pass through
+the frozen tokenizer, deployed the same way. The update does not change the tokenizer, so if this is near zero, even a
+memory that reproduces the expert's tokens exactly would fail. It is a guide and not a strict upper bound: a generated
+memory can still succeed, now and then, where the encoded expert episodes do not. Following the recorded expert paths
+succeeds in 97 to 100% of episodes, still in 62 to 100% if the path is shifted by 2 cm, and never at 4 cm.
 """
 from __future__ import annotations
 
@@ -196,7 +197,7 @@ def main():
         return same or scene["lengths"].tolist()                              # as in train_continual.py
 
     def attempts(folder, scene_id, layout, n, seed, name):
-        """Both models on one scene, with the same noise and lengths, plus the tokenizer's limit."""
+        """Both models on one scene, with the same noise and lengths, plus the expert episodes via the tokenizer."""
         scene = before.scene(folder, scene_id)
         row = scene["rows"][0]
         env = make_env(row, layout)
@@ -206,34 +207,34 @@ def main():
         out = {k: [deploy(env, row, p) for p in m.recall(scene, n, pool, seed, args)] for k, m in models.items()}
         return out, [deploy(env, row, p) for p in before.round_trip(scene)]
 
-    def finish(name, heading, done, limit, shown):
-        report["scenes"][name] = {**{k: [e["on_goal"] for e in v] for k, v in done.items()}, "tokenizer_limit": [e["on_goal"] for e in limit]}
+    def finish(name, heading, done, expert, shown):
+        report["scenes"][name] = {**{k: [e["on_goal"] for e in v] for k, v in done.items()}, "expert_via_tokenizer": [e["on_goal"] for e in expert]}
         title = (f"{heading}: the robot acting on its memory, before and after the update",
-                 f"task done: before {rate(done['before'])}, after {rate(done['after'])} | tokenizer limit {rate(limit)}")
+                 f"task done: before {rate(done['before'])}, after {rate(done['after'])} | expert via tokenizer {rate(expert)}")
         path = write_video(args.out / name, film, title, [("before\nthe update", shown["before"]), ("after\nthe update", shown["after"])],
                            note, args, captions=("task done", "failed"))
         film.close()
-        print(f"{heading}\n  before {rate(done['before'])}   after {rate(done['after'])}   tokenizer limit {rate(limit)}\n  -> {path}", flush=True)
-        if limit and not any(e["on_goal"] for e in limit):
-            print("  warning: the tokenizer limit is zero, so this scene cannot show whether the update worked")
+        print(f"{heading}\n  before {rate(done['before'])}   after {rate(done['after'])}   expert via tokenizer {rate(expert)}\n  -> {path}", flush=True)
+        if expert and not any(e["on_goal"] for e in expert):
+            print("  warning: expert episodes fail after the tokenizer here, so a low score may be its fault and not the update's")
 
     for folder in args.novel:
         layout = json.loads((folder / "dataset_config.json").read_text()).get("layout", "training")
-        done, limit = attempts(folder, None, layout, args.attempts, args.seed, folder.name)
-        finish(folder.name, f"New scene {folder.name}", done, limit, {k: v[:args.show] for k, v in done.items()})
+        done, expert = attempts(folder, None, layout, args.attempts, args.seed, folder.name)
+        finish(folder.name, f"New scene {folder.name}", done, expert, {k: v[:args.show] for k, v in done.items()})
 
     if args.old_scenes:
         ids = sorted({r["scene_id"] for r in trained})
         ids = [ids[i] for i in np.random.default_rng(args.seed).permutation(len(ids))[:args.old_scenes]]
-        every, limits, shown = {"before": [], "after": []}, [], {"before": [], "after": []}
+        every, all_expert, shown = {"before": [], "after": []}, [], {"before": [], "after": []}
         for k, scene_id in enumerate(ids):
-            done, limit = attempts(root, scene_id, "training", args.old_attempts, args.seed + 1 + k, scene_id)
-            limits += limit
+            done, expert = attempts(root, scene_id, "training", args.old_attempts, args.seed + 1 + k, scene_id)
+            all_expert += expert
             for m in done:
                 every[m] += done[m]
                 shown[m] += done[m][:1] if k < args.show else []
         report["old_scene_ids"] = ids
-        finish("old_scenes", f"{len(ids)} old training scenes", every, limits, shown)
+        finish("old_scenes", f"{len(ids)} old training scenes", every, all_expert, shown)
     (args.out / "deploy.json").write_text(json.dumps(report, indent=1))
 
 
