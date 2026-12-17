@@ -1,0 +1,201 @@
+d,condition,test,measure,update,value,scenes,minus_current,minus_current_low,minus_current_high,minus_token,minus_token_low,minus_token_high,minus_none,minus_none_low,minus_none_high
+8,scene_swapped,new,"readout, trained again",No update,0.0465,24,-0.0234,-0.0488,-0.0031,-0.0061,-0.0387,0.0154,,,
+8,scene_swapped,new,"readout, trained again","Normal coordinate, one shared direction (current)",0.0699,24,,,,0.0173,-0.0182,0.0483,0.0234,0.0031,0.0488
+8,scene_swapped,new,"readout, trained again","Normal coordinate, direction varies with the code",0.0706,24,0.0007,-0.0268,0.0260,0.0181,-0.0068,0.0445,0.0241,0.0094,0.0443
+8,scene_swapped,new,"readout, trained again","Bend, free codes",0.0382,24,-0.0318,-0.0570,-0.0092,-0.0144,-0.0457,0.0066,-0.0083,-0.0178,-0.0004
+8,scene_swapped,new,"readout, trained again","Bend, pinned codes",0.0461,24,-0.0239,-0.0498,-0.0036,-0.0065,-0.0372,0.0158,-0.0004,-0.0041,0.0041
+8,scene_swapped,new,"readout, trained again","Bend, pinned, one linear step",0.0485,24,-0.0215,-0.0470,-0.0009,-0.0041,-0.0338,0.0184,0.0020,-0.0018,0.0064
+8,scene_swapped,new,"readout, trained again","Bend, pinned, task-aware metric",0.0461,24,-0.0238,-0.0489,-0.0036,-0.0065,-0.0369,0.0143,-0.0004,-0.0041,0.0041
+8,scene_swapped,new,"readout, trained again","Autoencoder retrained, encoder frozen",0.0465,24,-0.0234,-0.0473,-0.0033,-0.0061,-0.0350,0.0129,0.0000,-0.0047,0.0044
+8,scene_swapped,new,"readout, trained again","Autoencoder retrained, both parts",0.0518,24,-0.0181,-0.0463,0.0038,-0.0008,-0.0296,0.0208,0.0053,-0.0027,0.0147
+8,scene_swapped,new,"readout, trained again","Modulation, context inferred",0.0578,24,-0.0121,-0.0272,-0.0009,0.0052,-0.0301,0.0338,0.0113,-0.0018,0.0289
+8,scene_swapped,new,"readout, trained again","Modulation, context given",0.0508,24,-0.0192,-0.0399,-0.0025,-0.0018,-0.0324,0.0194,0.0043,-0.0008,0.0100
+8,scene_swapped,new,"readout, trained again",Frozen token (no manifold),0.0526,24,-0.0173,-0.0483,0.0182,,,,0.0061,-0.0154,0.0387
+8,scene_swapped,new,"readout, trained again",Chosen by the diagnosis,0.0706,24,0.0007,-0.0268,0.0260,0.0181,-0.0068,0.0445,0.0241,0.0094,0.0443
+8,scene_swapped,new,readout of the old codes,No update,0.5455,24,0.0000,0.0000,0.0000,,,,,,
+8,scene_swapped,new,readout of the old codes,"Normal coordinate, one shared direction (current)",0.5455,24,,,,,,,0.0000,0.0000,0.0000
+8,scene_swapped,new,readout of the old codes,"Normal coordinate, direction varies with the code",0.5455,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,scene_swapped,new,readout of the old codes,"Bend, free codes",0.5475,24,0.0020,-0.0190,0.0258,,,,0.0020,-0.0190,0.0258
+8,scene_swapped,new,readout of the old codes,"Bend, pinned codes",0.5536,24,0.0081,-0.0079,0.0241,,,,0.0081,-0.0079,0.0241
+8,scene_swapped,new,readout of the old codes,"Bend, pinned, one linear step",0.5326,24,-0.0129,-0.0283,0.0023,,,,-0.0129,-0.0283,0.0023
+8,scene_swapped,new,readout of the old codes,"Bend, pinned, task-aware metric",0.5502,24,0.0047,-0.0116,0.0212,,,,0.0047,-0.0116,0.0212
+8,scene_swapped,new,readout of the old codes,"Autoencoder retrained, encoder frozen",0.4577,24,-0.0878,-0.1113,-0.0647,,,,-0.0878,-0.1113,-0.0647
+8,scene_swapped,new,readout of the old codes,"Autoencoder retrained, both parts",0.3473,24,-0.1982,-0.2299,-0.1655,,,,-0.1982,-0.2299,-0.1655
+8,scene_swapped,new,readout of the old codes,"Modulation, context inferred",0.5454,24,-0.0001,-0.0099,0.0105,,,,-0.0001,-0.0099,0.0105
+8,scene_swapped,new,readout of the old codes,"Modulation, context given",0.5446,24,-0.0009,-0.0104,0.0096,,,,-0.0009,-0.0104,0.0096
+8,scene_swapped,new,readout of the old codes,Chosen by the diagnosis,0.5455,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,"readout, trained again",No update,0.0363,24,-0.0021,-0.0056,0.0010,0.0006,-0.0064,0.0081,,,
+8,scene_swapped,familiar,"readout, trained again","Normal coordinate, one shared direction (current)",0.0384,24,,,,0.0027,-0.0060,0.0133,0.0021,-0.0010,0.0056
+8,scene_swapped,familiar,"readout, trained again","Normal coordinate, direction varies with the code",0.0373,24,-0.0011,-0.0037,0.0009,0.0016,-0.0060,0.0111,0.0010,-0.0019,0.0046
+8,scene_swapped,familiar,"readout, trained again","Bend, free codes",0.0366,24,-0.0018,-0.0044,0.0003,0.0009,-0.0067,0.0098,0.0003,-0.0016,0.0026
+8,scene_swapped,familiar,"readout, trained again","Bend, pinned codes",0.0362,24,-0.0022,-0.0074,0.0017,0.0005,-0.0059,0.0068,-0.0001,-0.0023,0.0019
+8,scene_swapped,familiar,"readout, trained again","Bend, pinned, one linear step",0.0360,24,-0.0024,-0.0074,0.0013,0.0003,-0.0061,0.0065,-0.0003,-0.0023,0.0016
+8,scene_swapped,familiar,"readout, trained again","Bend, pinned, task-aware metric",0.0359,24,-0.0025,-0.0076,0.0013,0.0002,-0.0061,0.0062,-0.0004,-0.0025,0.0015
+8,scene_swapped,familiar,"readout, trained again","Autoencoder retrained, encoder frozen",0.0384,24,-0.0000,-0.0036,0.0034,0.0027,-0.0043,0.0113,0.0021,0.0000,0.0048
+8,scene_swapped,familiar,"readout, trained again","Autoencoder retrained, both parts",0.0391,24,0.0008,-0.0030,0.0047,0.0035,-0.0045,0.0135,0.0029,-0.0004,0.0072
+8,scene_swapped,familiar,"readout, trained again","Modulation, context inferred",0.0398,24,0.0014,-0.0023,0.0053,0.0041,-0.0046,0.0148,0.0035,-0.0010,0.0088
+8,scene_swapped,familiar,"readout, trained again","Modulation, context given",0.0362,24,-0.0022,-0.0053,0.0001,0.0005,-0.0074,0.0102,-0.0001,-0.0026,0.0033
+8,scene_swapped,familiar,"readout, trained again",Frozen token (no manifold),0.0357,24,-0.0027,-0.0133,0.0060,,,,-0.0006,-0.0081,0.0064
+8,scene_swapped,familiar,"readout, trained again",Chosen by the diagnosis,0.0373,24,-0.0011,-0.0037,0.0009,0.0016,-0.0060,0.0111,0.0010,-0.0019,0.0046
+8,scene_swapped,familiar,readout of the old codes,No update,0.0519,24,0.0000,0.0000,0.0000,,,,,,
+8,scene_swapped,familiar,readout of the old codes,"Normal coordinate, one shared direction (current)",0.0519,24,,,,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,readout of the old codes,"Normal coordinate, direction varies with the code",0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,readout of the old codes,"Bend, free codes",0.0558,24,0.0039,0.0012,0.0080,,,,0.0039,0.0012,0.0080
+8,scene_swapped,familiar,readout of the old codes,"Bend, pinned codes",0.0518,24,-0.0001,-0.0007,0.0005,,,,-0.0001,-0.0007,0.0005
+8,scene_swapped,familiar,readout of the old codes,"Bend, pinned, one linear step",0.0520,24,0.0001,-0.0005,0.0009,,,,0.0001,-0.0005,0.0009
+8,scene_swapped,familiar,readout of the old codes,"Bend, pinned, task-aware metric",0.0513,24,-0.0006,-0.0016,0.0002,,,,-0.0006,-0.0016,0.0002
+8,scene_swapped,familiar,readout of the old codes,"Autoencoder retrained, encoder frozen",0.0529,24,0.0010,-0.0020,0.0050,,,,0.0010,-0.0020,0.0050
+8,scene_swapped,familiar,readout of the old codes,"Autoencoder retrained, both parts",0.0690,24,0.0171,0.0056,0.0291,,,,0.0171,0.0056,0.0291
+8,scene_swapped,familiar,readout of the old codes,"Modulation, context inferred",0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,readout of the old codes,"Modulation, context given",0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,readout of the old codes,Chosen by the diagnosis,0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,scene_swapped,new,squared distance,No update,2.0182,24,0.3722,0.3063,0.4422,,,,,,
+8,scene_swapped,new,squared distance,"Normal coordinate, one shared direction (current)",1.6460,24,,,,,,,-0.3722,-0.4422,-0.3063
+8,scene_swapped,new,squared distance,"Normal coordinate, direction varies with the code",1.3778,24,-0.2682,-0.3063,-0.2326,,,,-0.6403,-0.7380,-0.5458
+8,scene_swapped,new,squared distance,"Bend, free codes",1.3922,24,-0.2538,-0.3233,-0.1805,,,,-0.6260,-0.7604,-0.4977
+8,scene_swapped,new,squared distance,"Bend, pinned codes",1.4356,24,-0.2104,-0.2663,-0.1448,,,,-0.5826,-0.7000,-0.4601
+8,scene_swapped,new,squared distance,"Bend, pinned, one linear step",1.4749,24,-0.1711,-0.2019,-0.1356,,,,-0.5433,-0.6336,-0.4507
+8,scene_swapped,new,squared distance,"Bend, pinned, task-aware metric",1.4436,24,-0.2024,-0.2534,-0.1436,,,,-0.5745,-0.6880,-0.4581
+8,scene_swapped,new,squared distance,"Autoencoder retrained, encoder frozen",1.3878,24,-0.2582,-0.3183,-0.1965,,,,-0.6303,-0.7529,-0.5145
+8,scene_swapped,new,squared distance,"Autoencoder retrained, both parts",1.3838,24,-0.2622,-0.3239,-0.2003,,,,-0.6343,-0.7599,-0.5191
+8,scene_swapped,new,squared distance,"Modulation, context inferred",1.6123,24,-0.0337,-0.0520,-0.0134,,,,-0.4059,-0.4650,-0.3455
+8,scene_swapped,new,squared distance,"Modulation, context given",1.6228,24,-0.0232,-0.0458,-0.0005,,,,-0.3953,-0.4631,-0.3275
+8,scene_swapped,new,squared distance,Chosen by the diagnosis,1.3778,24,-0.2682,-0.3063,-0.2326,,,,-0.6403,-0.7380,-0.5458
+8,scene_swapped,new,frozen heads,No update,0.0472,24,-0.0011,-0.0012,-0.0010,0.0002,-0.0004,0.0008,,,
+8,scene_swapped,new,frozen heads,"Normal coordinate, one shared direction (current)",0.0483,24,,,,0.0013,0.0007,0.0018,0.0011,0.0010,0.0012
+8,scene_swapped,new,frozen heads,"Normal coordinate, direction varies with the code",0.0470,24,-0.0012,-0.0016,-0.0009,0.0000,-0.0005,0.0005,-0.0001,-0.0005,0.0002
+8,scene_swapped,new,frozen heads,"Bend, free codes",0.0473,24,-0.0010,-0.0015,-0.0005,0.0003,-0.0004,0.0009,0.0001,-0.0004,0.0006
+8,scene_swapped,new,frozen heads,"Bend, pinned codes",0.0472,24,-0.0010,-0.0014,-0.0007,0.0002,-0.0003,0.0008,0.0001,-0.0003,0.0004
+8,scene_swapped,new,frozen heads,"Bend, pinned, one linear step",0.0471,24,-0.0011,-0.0015,-0.0008,0.0001,-0.0005,0.0007,-0.0000,-0.0004,0.0003
+8,scene_swapped,new,frozen heads,"Bend, pinned, task-aware metric",0.0472,24,-0.0011,-0.0015,-0.0007,0.0002,-0.0004,0.0008,0.0000,-0.0004,0.0004
+8,scene_swapped,new,frozen heads,"Autoencoder retrained, encoder frozen",0.0474,24,-0.0009,-0.0013,-0.0004,0.0004,-0.0000,0.0008,0.0002,-0.0003,0.0007
+8,scene_swapped,new,frozen heads,"Autoencoder retrained, both parts",0.0471,24,-0.0011,-0.0017,-0.0006,0.0001,-0.0003,0.0006,-0.0000,-0.0006,0.0005
+8,scene_swapped,new,frozen heads,"Modulation, context inferred",0.0478,24,-0.0004,-0.0007,-0.0002,0.0008,0.0002,0.0014,0.0007,0.0004,0.0009
+8,scene_swapped,new,frozen heads,"Modulation, context given",0.0478,24,-0.0004,-0.0007,-0.0002,0.0008,0.0002,0.0014,0.0007,0.0004,0.0009
+8,scene_swapped,new,frozen heads,Frozen token (no manifold),0.0470,24,-0.0013,-0.0018,-0.0007,,,,-0.0002,-0.0008,0.0004
+8,scene_swapped,new,frozen heads,Chosen by the diagnosis,0.0470,24,-0.0012,-0.0016,-0.0009,0.0000,-0.0005,0.0005,-0.0001,-0.0005,0.0002
+8,scene_swapped,familiar,squared distance,No update,1.0491,24,0.0170,0.0138,0.0201,,,,,,
+8,scene_swapped,familiar,squared distance,"Normal coordinate, one shared direction (current)",1.0321,24,,,,,,,-0.0170,-0.0201,-0.0138
+8,scene_swapped,familiar,squared distance,"Normal coordinate, direction varies with the code",1.0142,24,-0.0179,-0.0232,-0.0125,,,,-0.0349,-0.0409,-0.0292
+8,scene_swapped,familiar,squared distance,"Bend, free codes",1.1377,24,0.1056,0.0846,0.1299,,,,0.0887,0.0678,0.1113
+8,scene_swapped,familiar,squared distance,"Bend, pinned codes",1.0786,24,0.0466,0.0331,0.0601,,,,0.0296,0.0159,0.0437
+8,scene_swapped,familiar,squared distance,"Bend, pinned, one linear step",1.0642,24,0.0322,0.0258,0.0382,,,,0.0152,0.0083,0.0218
+8,scene_swapped,familiar,squared distance,"Bend, pinned, task-aware metric",1.0945,24,0.0624,0.0476,0.0781,,,,0.0454,0.0297,0.0623
+8,scene_swapped,familiar,squared distance,"Autoencoder retrained, encoder frozen",1.1120,24,0.0800,0.0515,0.1072,,,,0.0630,0.0353,0.0893
+8,scene_swapped,familiar,squared distance,"Autoencoder retrained, both parts",1.1234,24,0.0914,0.0604,0.1225,,,,0.0744,0.0432,0.1059
+8,scene_swapped,familiar,squared distance,"Modulation, context inferred",1.0491,24,0.0170,0.0138,0.0201,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,squared distance,"Modulation, context given",1.0491,24,0.0170,0.0138,0.0201,,,,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,squared distance,Chosen by the diagnosis,1.0142,24,-0.0179,-0.0232,-0.0125,,,,-0.0349,-0.0409,-0.0292
+8,scene_swapped,familiar,frozen heads,No update,0.0213,24,-0.0000,-0.0001,0.0000,-0.0001,-0.0004,0.0001,,,
+8,scene_swapped,familiar,frozen heads,"Normal coordinate, one shared direction (current)",0.0213,24,,,,-0.0001,-0.0003,0.0001,0.0000,-0.0000,0.0001
+8,scene_swapped,familiar,frozen heads,"Normal coordinate, direction varies with the code",0.0213,24,-0.0000,-0.0001,0.0001,-0.0001,-0.0004,0.0001,0.0000,-0.0001,0.0001
+8,scene_swapped,familiar,frozen heads,"Bend, free codes",0.0213,24,-0.0000,-0.0001,0.0001,-0.0001,-0.0004,0.0001,0.0000,-0.0001,0.0001
+8,scene_swapped,familiar,frozen heads,"Bend, pinned codes",0.0213,24,-0.0000,-0.0001,0.0001,-0.0001,-0.0004,0.0001,0.0000,-0.0000,0.0001
+8,scene_swapped,familiar,frozen heads,"Bend, pinned, one linear step",0.0213,24,-0.0001,-0.0001,0.0000,-0.0002,-0.0004,0.0001,-0.0000,-0.0001,0.0000
+8,scene_swapped,familiar,frozen heads,"Bend, pinned, task-aware metric",0.0212,24,-0.0001,-0.0002,-0.0001,-0.0002,-0.0005,0.0000,-0.0001,-0.0001,-0.0000
+8,scene_swapped,familiar,frozen heads,"Autoencoder retrained, encoder frozen",0.0214,24,0.0000,-0.0001,0.0002,-0.0001,-0.0004,0.0002,0.0001,-0.0001,0.0002
+8,scene_swapped,familiar,frozen heads,"Autoencoder retrained, both parts",0.0213,24,-0.0000,-0.0002,0.0001,-0.0001,-0.0004,0.0001,0.0000,-0.0001,0.0001
+8,scene_swapped,familiar,frozen heads,"Modulation, context inferred",0.0213,24,-0.0000,-0.0001,0.0000,-0.0001,-0.0004,0.0001,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,frozen heads,"Modulation, context given",0.0213,24,-0.0000,-0.0001,0.0000,-0.0001,-0.0004,0.0001,0.0000,0.0000,0.0000
+8,scene_swapped,familiar,frozen heads,Frozen token (no manifold),0.0215,24,0.0001,-0.0001,0.0003,,,,0.0001,-0.0001,0.0004
+8,scene_swapped,familiar,frozen heads,Chosen by the diagnosis,0.0213,24,-0.0000,-0.0001,0.0001,-0.0001,-0.0004,0.0001,0.0000,-0.0001,0.0001
+8,put_back_first,new,"readout, trained again",No update,0.2653,24,0.0454,0.0082,0.0814,0.0906,0.0549,0.1320,,,
+8,put_back_first,new,"readout, trained again","Normal coordinate, one shared direction (current)",0.2199,24,,,,0.0452,0.0133,0.0793,-0.0454,-0.0814,-0.0082
+8,put_back_first,new,"readout, trained again","Normal coordinate, direction varies with the code",0.2078,24,-0.0121,-0.0330,0.0085,0.0330,0.0144,0.0538,-0.0575,-0.0934,-0.0232
+8,put_back_first,new,"readout, trained again","Bend, free codes",0.2289,24,0.0090,-0.0305,0.0477,0.0542,0.0200,0.0879,-0.0364,-0.0659,-0.0117
+8,put_back_first,new,"readout, trained again","Bend, pinned codes",0.2289,24,0.0090,-0.0259,0.0410,0.0542,0.0255,0.0869,-0.0364,-0.0531,-0.0213
+8,put_back_first,new,"readout, trained again","Bend, pinned, one linear step",0.2461,24,0.0261,-0.0109,0.0600,0.0713,0.0422,0.1066,-0.0193,-0.0343,-0.0051
+8,put_back_first,new,"readout, trained again","Bend, pinned, task-aware metric",0.2343,24,0.0143,-0.0209,0.0464,0.0595,0.0316,0.0916,-0.0311,-0.0459,-0.0180
+8,put_back_first,new,"readout, trained again","Autoencoder retrained, encoder frozen",0.1713,24,-0.0487,-0.0797,-0.0189,-0.0035,-0.0185,0.0126,-0.0941,-0.1255,-0.0637
+8,put_back_first,new,"readout, trained again","Autoencoder retrained, both parts",0.1665,24,-0.0534,-0.0910,-0.0147,-0.0083,-0.0379,0.0264,-0.0988,-0.1404,-0.0556
+8,put_back_first,new,"readout, trained again","Modulation, context inferred",0.1762,24,-0.0437,-0.0688,-0.0212,0.0015,-0.0289,0.0330,-0.0891,-0.1227,-0.0590
+8,put_back_first,new,"readout, trained again","Modulation, context given",0.2152,24,-0.0047,-0.0388,0.0268,0.0405,0.0089,0.0731,-0.0501,-0.0772,-0.0222
+8,put_back_first,new,"readout, trained again",Frozen token (no manifold),0.1748,24,-0.0452,-0.0793,-0.0133,,,,-0.0906,-0.1320,-0.0549
+8,put_back_first,new,"readout, trained again",Chosen by the diagnosis,0.2078,24,-0.0121,-0.0330,0.0085,0.0330,0.0144,0.0538,-0.0575,-0.0934,-0.0232
+8,put_back_first,new,readout of the old codes,No update,0.5222,24,0.0000,0.0000,0.0000,,,,,,
+8,put_back_first,new,readout of the old codes,"Normal coordinate, one shared direction (current)",0.5222,24,,,,,,,0.0000,0.0000,0.0000
+8,put_back_first,new,readout of the old codes,"Normal coordinate, direction varies with the code",0.5222,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,put_back_first,new,readout of the old codes,"Bend, free codes",0.4606,24,-0.0616,-0.0892,-0.0339,,,,-0.0616,-0.0892,-0.0339
+8,put_back_first,new,readout of the old codes,"Bend, pinned codes",0.5130,24,-0.0093,-0.0204,0.0014,,,,-0.0093,-0.0204,0.0014
+8,put_back_first,new,readout of the old codes,"Bend, pinned, one linear step",0.5167,24,-0.0055,-0.0135,0.0029,,,,-0.0055,-0.0135,0.0029
+8,put_back_first,new,readout of the old codes,"Bend, pinned, task-aware metric",0.5200,24,-0.0022,-0.0117,0.0083,,,,-0.0022,-0.0117,0.0083
+8,put_back_first,new,readout of the old codes,"Autoencoder retrained, encoder frozen",0.4537,24,-0.0685,-0.0957,-0.0443,,,,-0.0685,-0.0957,-0.0443
+8,put_back_first,new,readout of the old codes,"Autoencoder retrained, both parts",0.3937,24,-0.1285,-0.1742,-0.0861,,,,-0.1285,-0.1742,-0.0861
+8,put_back_first,new,readout of the old codes,"Modulation, context inferred",0.5199,24,-0.0023,-0.0072,0.0023,,,,-0.0023,-0.0072,0.0023
+8,put_back_first,new,readout of the old codes,"Modulation, context given",0.5199,24,-0.0023,-0.0072,0.0023,,,,-0.0023,-0.0072,0.0023
+8,put_back_first,new,readout of the old codes,Chosen by the diagnosis,0.5222,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,put_back_first,familiar,"readout, trained again",No update,0.0564,24,-0.0001,-0.0101,0.0100,0.0034,-0.0045,0.0115,,,
+8,put_back_first,familiar,"readout, trained again","Normal coordinate, one shared direction (current)",0.0565,24,,,,0.0035,-0.0086,0.0154,0.0001,-0.0100,0.0101
+8,put_back_first,familiar,"readout, trained again","Normal coordinate, direction varies with the code",0.0525,24,-0.0040,-0.0070,-0.0013,-0.0005,-0.0108,0.0096,-0.0039,-0.0125,0.0040
+8,put_back_first,familiar,"readout, trained again","Bend, free codes",0.0531,24,-0.0033,-0.0163,0.0077,0.0002,-0.0074,0.0064,-0.0033,-0.0109,0.0034
+8,put_back_first,familiar,"readout, trained again","Bend, pinned codes",0.0552,24,-0.0012,-0.0116,0.0097,0.0023,-0.0031,0.0079,-0.0012,-0.0048,0.0022
+8,put_back_first,familiar,"readout, trained again","Bend, pinned, one linear step",0.0555,24,-0.0010,-0.0118,0.0106,0.0025,-0.0023,0.0076,-0.0009,-0.0049,0.0031
+8,put_back_first,familiar,"readout, trained again","Bend, pinned, task-aware metric",0.0548,24,-0.0017,-0.0121,0.0091,0.0018,-0.0041,0.0077,-0.0016,-0.0051,0.0017
+8,put_back_first,familiar,"readout, trained again","Autoencoder retrained, encoder frozen",0.0543,24,-0.0022,-0.0144,0.0104,0.0013,-0.0042,0.0073,-0.0021,-0.0083,0.0040
+8,put_back_first,familiar,"readout, trained again","Autoencoder retrained, both parts",0.0554,24,-0.0011,-0.0167,0.0136,0.0024,-0.0060,0.0135,-0.0011,-0.0108,0.0095
+8,put_back_first,familiar,"readout, trained again","Modulation, context inferred",0.0454,24,-0.0111,-0.0227,0.0003,-0.0076,-0.0161,-0.0002,-0.0110,-0.0192,-0.0035
+8,put_back_first,familiar,"readout, trained again","Modulation, context given",0.0501,24,-0.0064,-0.0184,0.0059,-0.0029,-0.0100,0.0038,-0.0063,-0.0137,0.0008
+8,put_back_first,familiar,"readout, trained again",Frozen token (no manifold),0.0530,24,-0.0035,-0.0154,0.0086,,,,-0.0034,-0.0115,0.0045
+8,put_back_first,familiar,"readout, trained again",Chosen by the diagnosis,0.0525,24,-0.0040,-0.0070,-0.0013,-0.0005,-0.0108,0.0096,-0.0039,-0.0125,0.0040
+8,put_back_first,familiar,readout of the old codes,No update,0.0519,24,0.0000,0.0000,0.0000,,,,,,
+8,put_back_first,familiar,readout of the old codes,"Normal coordinate, one shared direction (current)",0.0519,24,,,,,,,0.0000,0.0000,0.0000
+8,put_back_first,familiar,readout of the old codes,"Normal coordinate, direction varies with the code",0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,put_back_first,familiar,readout of the old codes,"Bend, free codes",0.0505,24,-0.0014,-0.0029,0.0000,,,,-0.0014,-0.0029,0.0000
+8,put_back_first,familiar,readout of the old codes,"Bend, pinned codes",0.0514,24,-0.0005,-0.0014,0.0002,,,,-0.0005,-0.0014,0.0002
+8,put_back_first,familiar,readout of the old codes,"Bend, pinned, one linear step",0.0514,24,-0.0005,-0.0010,-0.0001,,,,-0.0005,-0.0010,-0.0001
+8,put_back_first,familiar,readout of the old codes,"Bend, pinned, task-aware metric",0.0509,24,-0.0010,-0.0027,0.0000,,,,-0.0010,-0.0027,0.0000
+8,put_back_first,familiar,readout of the old codes,"Autoencoder retrained, encoder frozen",0.0513,24,-0.0006,-0.0025,0.0010,,,,-0.0006,-0.0025,0.0010
+8,put_back_first,familiar,readout of the old codes,"Autoencoder retrained, both parts",0.0551,24,0.0032,-0.0092,0.0159,,,,0.0032,-0.0092,0.0159
+8,put_back_first,familiar,readout of the old codes,"Modulation, context inferred",0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,put_back_first,familiar,readout of the old codes,"Modulation, context given",0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,put_back_first,familiar,readout of the old codes,Chosen by the diagnosis,0.0519,24,0.0000,0.0000,0.0000,,,,0.0000,0.0000,0.0000
+8,put_back_first,new,squared distance,No update,2.5406,24,0.7069,0.6032,0.8185,,,,,,
+8,put_back_first,new,squared distance,"Normal coordinate, one shared direction (current)",1.8337,24,,,,,,,-0.7069,-0.8185,-0.6032
+8,put_back_first,new,squared distance,"Normal coordinate, direction varies with the code",1.7271,24,-0.1066,-0.1588,-0.0542,,,,-0.8135,-0.9363,-0.7011
+8,put_back_first,new,squared distance,"Bend, free codes",1.8528,24,0.0191,-0.0477,0.0814,,,,-0.6878,-0.8278,-0.5540
+8,put_back_first,new,squared distance,"Bend, pinned codes",2.0849,24,0.2511,0.1800,0.3309,,,,-0.4558,-0.5252,-0.3773
+8,put_back_first,new,squared distance,"Bend, pinned, one linear step",2.1955,24,0.3617,0.2798,0.4490,,,,-0.3451,-0.3932,-0.2915
+8,put_back_first,new,squared distance,"Bend, pinned, task-aware metric",2.0998,24,0.2661,0.1946,0.3461,,,,-0.4408,-0.5001,-0.3727
+8,put_back_first,new,squared distance,"Autoencoder retrained, encoder frozen",1.7732,24,-0.0605,-0.1222,-0.0042,,,,-0.7674,-0.9058,-0.6335
+8,put_back_first,new,squared distance,"Autoencoder retrained, both parts",1.7646,24,-0.0691,-0.1274,-0.0116,,,,-0.7760,-0.9100,-0.6405
+8,put_back_first,new,squared distance,"Modulation, context inferred",2.2343,24,0.4006,0.3227,0.4799,,,,-0.3063,-0.3427,-0.2689
+8,put_back_first,new,squared distance,"Modulation, context given",2.2354,24,0.4017,0.3238,0.4814,,,,-0.3052,-0.3421,-0.2683
+8,put_back_first,new,squared distance,Chosen by the diagnosis,1.7271,24,-0.1066,-0.1588,-0.0542,,,,-0.8135,-0.9363,-0.7011
+8,put_back_first,new,frozen heads,No update,0.0628,24,0.0021,0.0011,0.0031,0.0022,0.0009,0.0037,,,
+8,put_back_first,new,frozen heads,"Normal coordinate, one shared direction (current)",0.0606,24,,,,0.0001,-0.0008,0.0010,-0.0021,-0.0031,-0.0011
+8,put_back_first,new,frozen heads,"Normal coordinate, direction varies with the code",0.0615,24,0.0008,-0.0000,0.0018,0.0009,-0.0004,0.0021,-0.0013,-0.0026,-0.0001
+8,put_back_first,new,frozen heads,"Bend, free codes",0.0617,24,0.0011,0.0001,0.0022,0.0012,-0.0002,0.0026,-0.0010,-0.0027,0.0007
+8,put_back_first,new,frozen heads,"Bend, pinned codes",0.0614,24,0.0008,-0.0002,0.0017,0.0008,-0.0003,0.0020,-0.0014,-0.0023,-0.0005
+8,put_back_first,new,frozen heads,"Bend, pinned, one linear step",0.0620,24,0.0014,0.0003,0.0025,0.0015,0.0002,0.0027,-0.0007,-0.0016,0.0001
+8,put_back_first,new,frozen heads,"Bend, pinned, task-aware metric",0.0614,24,0.0007,-0.0002,0.0016,0.0008,-0.0003,0.0019,-0.0014,-0.0024,-0.0005
+8,put_back_first,new,frozen heads,"Autoencoder retrained, encoder frozen",0.0608,24,0.0002,-0.0007,0.0010,0.0003,-0.0007,0.0014,-0.0019,-0.0034,-0.0005
+8,put_back_first,new,frozen heads,"Autoencoder retrained, both parts",0.0610,24,0.0003,-0.0005,0.0012,0.0004,-0.0006,0.0015,-0.0018,-0.0033,-0.0004
+8,put_back_first,new,frozen heads,"Modulation, context inferred",0.0619,24,0.0013,0.0005,0.0021,0.0013,0.0002,0.0026,-0.0009,-0.0014,-0.0003
+8,put_back_first,new,frozen heads,"Modulation, context given",0.0619,24,0.0013,0.0005,0.0021,0.0013,0.0002,0.0026,-0.0009,-0.0014,-0.0003
+8,put_back_first,new,frozen heads,Frozen token (no manifold),0.0606,24,-0.0001,-0.0010,0.0008,,,,-0.0022,-0.0037,-0.0009
+8,put_back_first,new,frozen heads,Chosen by the diagnosis,0.0615,24,0.0008,-0.0000,0.0018,0.0009,-0.0004,0.0021,-0.0013,-0.0026,-0.0001
+8,put_back_first,familiar,squared distance,No update,1.0491,24,0.0131,0.0102,0.0158,,,,,,
+8,put_back_first,familiar,squared distance,"Normal coordinate, one shared direction (current)",1.0360,24,,,,,,,-0.0131,-0.0158,-0.0102
+8,put_back_first,familiar,squared distance,"Normal coordinate, direction varies with the code",0.9854,24,-0.0506,-0.0560,-0.0453,,,,-0.0636,-0.0684,-0.0588
+8,put_back_first,familiar,squared distance,"Bend, free codes",1.1574,24,0.1214,0.0955,0.1461,,,,0.1083,0.0821,0.1331
+8,put_back_first,familiar,squared distance,"Bend, pinned codes",1.0687,24,0.0327,0.0213,0.0456,,,,0.0197,0.0080,0.0324
+8,put_back_first,familiar,squared distance,"Bend, pinned, one linear step",1.0512,24,0.0152,0.0101,0.0201,,,,0.0021,-0.0016,0.0064
+8,put_back_first,familiar,squared distance,"Bend, pinned, task-aware metric",1.0732,24,0.0372,0.0259,0.0493,,,,0.0242,0.0118,0.0365
+8,put_back_first,familiar,squared distance,"Autoencoder retrained, encoder frozen",1.1361,24,0.1001,0.0712,0.1265,,,,0.0871,0.0583,0.1130
+8,put_back_first,familiar,squared distance,"Autoencoder retrained, both parts",1.1493,24,0.1133,0.0822,0.1440,,,,0.1003,0.0687,0.1310
+8,put_back_first,familiar,squared distance,"Modulation, context inferred",1.0482,24,0.0122,0.0097,0.0145,,,,-0.0008,-0.0025,0.0000
+8,put_back_first,familiar,squared distance,"Modulation, context given",1.0491,24,0.0131,0.0102,0.0158,,,,0.0000,0.0000,0.0000
+8,put_back_first,familiar,squared distance,Chosen by the diagnosis,0.9854,24,-0.0506,-0.0560,-0.0453,,,,-0.0636,-0.0684,-0.0588
+8,put_back_first,familiar,frozen heads,No update,0.0213,24,0.0000,-0.0000,0.0000,-0.0001,-0.0004,0.0001,,,
+8,put_back_first,familiar,frozen heads,"Normal coordinate, one shared direction (current)",0.0213,24,,,,-0.0001,-0.0004,0.0001,-0.0000,-0.0000,0.0000
+8,put_back_first,familiar,frozen heads,"Normal coordinate, direction varies with the code",0.0213,24,-0.0000,-0.0001,0.0000,-0.0002,-0.0004,0.0001,-0.0000,-0.0001,0.0000
+8,put_back_first,familiar,frozen heads,"Bend, free codes",0.0218,24,0.0004,0.0002,0.0007,0.0003,-0.0000,0.0006,0.0004,0.0002,0.0006
+8,put_back_first,familiar,frozen heads,"Bend, pinned codes",0.0215,24,0.0002,0.0002,0.0003,0.0001,-0.0002,0.0003,0.0002,0.0001,0.0003
+8,put_back_first,familiar,frozen heads,"Bend, pinned, one linear step",0.0213,24,0.0000,0.0000,0.0001,-0.0001,-0.0003,0.0002,0.0000,-0.0000,0.0001
+8,put_back_first,familiar,frozen heads,"Bend, pinned, task-aware metric",0.0214,24,0.0001,0.0000,0.0002,-0.0000,-0.0003,0.0002,0.0001,0.0000,0.0002
+8,put_back_first,familiar,frozen heads,"Autoencoder retrained, encoder frozen",0.0216,24,0.0003,0.0001,0.0004,0.0001,-0.0002,0.0004,0.0003,0.0001,0.0004
+8,put_back_first,familiar,frozen heads,"Autoencoder retrained, both parts",0.0216,24,0.0003,0.0001,0.0005,0.0001,-0.0001,0.0005,0.0003,0.0001,0.0005
+8,put_back_first,familiar,frozen heads,"Modulation, context inferred",0.0213,24,0.0000,-0.0000,0.0001,-0.0001,-0.0004,0.0001,0.0000,0.0000,0.0000
+8,put_back_first,familiar,frozen heads,"Modulation, context given",0.0213,24,0.0000,-0.0000,0.0000,-0.0001,-0.0004,0.0001,0.0000,0.0000,0.0000
+8,put_back_first,familiar,frozen heads,Frozen token (no manifold),0.0215,24,0.0001,-0.0001,0.0004,,,,0.0001,-0.0001,0.0004
+8,put_back_first,familiar,frozen heads,Chosen by the diagnosis,0.0213,24,-0.0000,-0.0001,0.0000,-0.0002,-0.0004,0.0001,-0.0000,-0.0001,0.0000

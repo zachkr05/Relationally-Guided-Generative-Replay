@@ -1,0 +1,211 @@
+{
+ "evidence": "real",
+ "data": "recorded MuJoCo episodes",
+ "checkpoint": "/private/tmp/claude-501/s/240357430189/scratchpad/ckpt/tokenizer_seed0.pt",
+ "checkpoint_sha256": "ba17eb60a3f2c6858ae6893e194d6e24e1ed2dc98117d8f0e70815967bf3f692",
+ "tokenizer_epochs": 20,
+ "budget": {
+  "small": {
+   "d": [
+    8
+   ],
+   "conditions": [
+    "scene_swapped",
+    "put_back_first"
+   ],
+   "train": 80,
+   "support": 24,
+   "test": 24,
+   "familiar_test": 24,
+   "steps": 8,
+   "score": 12
+  }
+ },
+ "parts": [
+  "diagnose",
+  "stream"
+ ],
+ "lambdas": {
+  "1": 1.0,
+  "balanced": 6.11902898763382
+ },
+ "manifolds": {
+  "8": {
+   "d": 8,
+   "epoch": 94,
+   "epochs": 94,
+   "training_states": 65241,
+   "train_error_share": 0.04756178334355354,
+   "val_error_share": 0.04806199669837952,
+   "val_rmse": 9.851511788153745,
+   "state_scale": 44.93678283691406,
+   "jacobian_rank_min": 8,
+   "jacobian_full_rank_share": 1.0,
+   "singular_ratio_median": 0.3476188011583688,
+   "singular_ratio_min": 0.1854906744501489
+  }
+ },
+ "config": {
+  "base": "configs/normal_geodesics.yaml",
+  "paths": {
+   "results": "results/manifold_updates"
+  },
+  "diagnosis": {
+   "k": 10,
+   "draws": 2000,
+   "alpha": 0.05,
+   "least_change": 1.2,
+   "explained": 0.25
+  },
+  "solver": {
+   "max_iter": 300,
+   "gtol": 1e-05
+  },
+  "update": {
+   "steps": 600,
+   "lr": {
+    "weights": 0.003,
+    "modulation": 0.03
+   },
+   "batch": 256,
+   "anchor": 1.0,
+   "shell": 0.001,
+   "every": 5
+  },
+  "anchor_neighbors": 5,
+  "linear": {
+   "anchor_weight": 10.0,
+   "damping": 0.0001,
+   "iterations": 200
+  },
+  "directions": {
+   "hidden": 64,
+   "lr": 0.003,
+   "steps": 600
+  },
+  "transitions": {
+   "lag": 1,
+   "hidden": 64,
+   "lr": 0.003,
+   "steps": 1500
+  },
+  "stream": {
+   "slack": 0.5,
+   "alpha": 0.05,
+   "length": 150,
+   "buffer": 12,
+   "known": 1.15,
+   "known_motion": 3.0
+  },
+  "real": {
+   "d": [
+    8,
+    4
+   ],
+   "lam": "balanced",
+   "k": 1,
+   "update": {
+    "steps": 600,
+    "every": 5
+   },
+   "gap": 5,
+   "every_step": 3,
+   "diagnosis_conditions": [
+    "familiar",
+    "object_position",
+    "goal_position",
+    "slow_motion",
+    "more_objects",
+    "scene_swapped",
+    "goal_occupied",
+    "stacked",
+    "wrong_object",
+    "grasp_failure",
+    "repeated_grasp",
+    "object_slip",
+    "dragged",
+    "put_back_first",
+    "hover_return"
+   ],
+   "stream": {
+    "stride": 4,
+    "d": 8,
+    "blocks": [
+     [
+      "familiar",
+      20
+     ],
+     [
+      "scene_swapped",
+      20
+     ],
+     [
+      "familiar",
+      20
+     ],
+     [
+      "put_back_first",
+      20
+     ],
+     [
+      "object_slip",
+      20
+     ],
+     [
+      "scene_swapped",
+      20
+     ]
+    ],
+    "motion_check": true
+   },
+   "motion": {
+    "d": 8,
+    "lag": 4,
+    "hidden": 128,
+    "lr": 0.003,
+    "steps": 3000,
+    "smooth": 8
+   },
+   "budgets": {
+    "full": {
+     "d": [
+      8,
+      4
+     ],
+     "conditions": null,
+     "train": 250,
+     "support": 40,
+     "test": 50,
+     "familiar_test": 100,
+     "steps": 12,
+     "score": null
+    },
+    "small": {
+     "d": [
+      8
+     ],
+     "conditions": [
+      "scene_swapped",
+      "put_back_first"
+     ],
+     "train": 80,
+     "support": 24,
+     "test": 24,
+     "familiar_test": 24,
+     "steps": 8,
+     "score": 12
+    }
+   }
+  }
+ },
+ "minutes": 6.5,
+ "stream": {
+  "surfaces": [
+   "familiar",
+   "expanded 1",
+   "expanded 2"
+  ],
+  "motion_models": 3,
+  "minutes": 5.1
+ }
+}

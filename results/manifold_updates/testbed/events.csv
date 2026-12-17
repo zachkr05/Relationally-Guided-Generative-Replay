@@ -1,0 +1,41 @@
+seed,block,regime,episodes,first_alarm,events
+10,0,familiar,20,,
+10,1,bend,25,0,0: shape alarm; 12: bend
+10,2,opposite,25,0,0: shape alarm; 12: bend
+10,3,familiar,25,0,0: shape alarm; 12: recall familiar
+10,4,reversed,25,0,0: motion alarm; 12: new motion
+10,5,factor,25,0,"0: shape alarm; 12: expand, recall motion; 24: motion alarm"
+10,6,bend,20,11,11: recall context 1
+10,7,summary,165,,"surfaces: ['familiar', 'context 1', 'context 2', 'expanded 3']; motion models: 2; distance to the familiar surface only, alarms per episode before and after bend -> opposite: 1.00, 1.00"
+11,0,familiar,20,,
+11,1,bend,25,0,0: shape alarm; 12: bend
+11,2,opposite,25,0,0: shape alarm; 12: bend; 16: shape alarm
+11,3,familiar,25,3,3: expand
+11,4,reversed,25,0,"0: motion alarm; 12: recall familiar, new motion"
+11,5,factor,25,0,"0: shape alarm; 12: expand, recall motion"
+11,6,bend,20,0,0: shape alarm; 12: recall expanded 3
+11,7,summary,165,,"surfaces: ['familiar', 'context 1', 'context 2', 'expanded 3', 'expanded 4']; motion models: 2; distance to the familiar surface only, alarms per episode before and after bend -> opposite: 1.00, 1.00"
+12,0,familiar,20,,
+12,1,bend,25,0,0: shape alarm; 12: bend
+12,2,opposite,25,0,0: shape alarm; 12: bend
+12,3,familiar,25,0,0: shape alarm; 12: recall familiar
+12,4,reversed,25,0,0: motion alarm; 12: new motion
+12,5,factor,25,0,"0: shape alarm; 12: expand, recall motion"
+12,6,bend,20,0,0: shape alarm; 12: recall context 1
+12,7,summary,165,,"surfaces: ['familiar', 'context 1', 'context 2', 'expanded 3']; motion models: 2; distance to the familiar surface only, alarms per episode before and after bend -> opposite: 1.00, 1.00"
+13,0,familiar,20,,
+13,1,bend,25,0,0: shape alarm; 12: bend
+13,2,opposite,25,0,0: shape alarm; 12: bend
+13,3,familiar,25,1,1: shape alarm; 13: recall familiar
+13,4,reversed,25,0,0: motion alarm; 12: new motion
+13,5,factor,25,0,"0: shape alarm; 12: expand, recall motion"
+13,6,bend,20,0,0: shape alarm; 12: recall context 1
+13,7,summary,165,,"surfaces: ['familiar', 'context 1', 'context 2', 'expanded 3']; motion models: 2; distance to the familiar surface only, alarms per episode before and after bend -> opposite: 1.00, 1.00"
+14,0,familiar,20,,
+14,1,bend,25,0,0: shape alarm; 12: bend
+14,2,opposite,25,0,0: shape alarm; 12: bend
+14,3,familiar,25,0,0: shape alarm; 12: recall familiar
+14,4,reversed,25,0,0: motion alarm; 12: new motion
+14,5,factor,25,0,"0: shape alarm; 12: expand, recall motion"
+14,6,bend,20,0,0: shape alarm; 12: recall context 1; 18: shape alarm
+14,7,summary,165,,"surfaces: ['familiar', 'context 1', 'context 2', 'expanded 3']; motion models: 2; distance to the familiar surface only, alarms per episode before and after bend -> opposite: 1.00, 1.00"

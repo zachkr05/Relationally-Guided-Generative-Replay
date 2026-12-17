@@ -293,7 +293,9 @@ class Evaluator:
         scenario = scene["rows"][0]["scenario"]
         train = torch.nonzero(~cache["val"]).squeeze(1).tolist()
         same = [i for i in train if cache["scene_id"][i].split("/")[0] == scenario]
-        self.pool = cache["lengths"][torch.tensor(same or train, device=mu.device)]
+        # A scenario the model was never trained on (complex_scenarios.py) can need more steps than any
+        # training episode, so its samples get the lengths of its own rollouts.
+        self.pool = cache["lengths"][torch.tensor(same, device=mu.device)] if same else scene["lengths"]
 
     def pooled(self, tokens, mask):
         return ((tokens - self.mu) / self.sd * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True)

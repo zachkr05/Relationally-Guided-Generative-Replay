@@ -1,0 +1,8 @@
+change,states,layer3_median,layer3_max,full_memory_median,full_memory_max
+outcome reward written into the record,1100,0,0,0,0
+numbers in the unused object slots,1100,0,0,0,0
+two distractors listed in the other order,1190,7.6e-07,1.509e-06,9.86e-07,2.284e-06
+target twice as heavy,1100,0.5025,1.387,0.4987,1.407
+target friction doubled,1100,0.5443,1.496,0.5504,1.879
+target yellow instead of its color,1100,0.34,0.5454,0.3459,0.5628
+"same moves in another order, final placement (closest state of the twin)",195,1.73,2.603,1.56,3.274

@@ -1,0 +1,51 @@
+condition,part,basis,samples,JtGB_max,BtGB_minus_identity_max,D_plus_at_zero_minus_D_max,collapsed_share,rank_increase_min,joint_failed_share,distance_left_after_joint_fit,eta_abs_median
+scene_swapped,train,"normal, centered SVD",504,1.69364e-16,8.88178e-16,0,0,1,0,0.978371,3.32316
+scene_swapped,train,"normal, uncentered SVD",504,1.12909e-16,1.11022e-15,0,0,1,0,0.975481,3.47531
+scene_swapped,train,random 0,504,1.12909e-16,1.33227e-15,0,0,1,0,0.997472,1.20876
+scene_swapped,train,random 1,504,1.10087e-16,8.88178e-16,0,0,1,0,0.998342,1.00131
+scene_swapped,train,random 2,504,1.12909e-16,9.99201e-16,0,0,1,0,0.998262,0.948515
+scene_swapped,train,"normal, centered SVD",136,1.26421e-16,8.88178e-16,0,0,1,0,0.967383,4.22986
+scene_swapped,train,"normal, uncentered SVD",136,1.37914e-16,9.99201e-16,0,0,1,0,0.961497,4.46616
+scene_swapped,train,random 0,136,1.26421e-16,7.77156e-16,0,0,1,0,0.9976,1.24595
+scene_swapped,train,random 1,136,9.19426e-17,9.99201e-16,0,0,1,0,0.998454,0.952083
+scene_swapped,train,random 2,136,1.37914e-16,6.66134e-16,0,0,1,0,0.997714,1.06707
+scene_swapped,support,"normal, centered SVD",192,1.19774e-16,8.88178e-16,0,0,1,0,0.921946,9.34163
+scene_swapped,support,"normal, uncentered SVD",192,1.63328e-16,1.11022e-15,0,0,1,0,0.892986,10.1003
+scene_swapped,support,random 0,192,1.30663e-16,8.88178e-16,0,0,1,0,0.997232,1.9402
+scene_swapped,support,random 1,192,1.08885e-16,9.99201e-16,0,0,1,0,0.998551,1.35857
+scene_swapped,support,random 2,192,1.30663e-16,9.99201e-16,0,0,1,0,0.997663,1.79499
+scene_swapped,new,"normal, centered SVD",192,1.737e-16,1.11022e-15,0,0,1,0,0.931903,9.1874
+scene_swapped,new,"normal, uncentered SVD",192,1.08563e-16,9.99201e-16,0,0,1,0,0.886237,11.9341
+scene_swapped,new,random 0,192,1.19419e-16,8.88178e-16,0,0,1,0,0.997085,1.91774
+scene_swapped,new,random 1,192,1.35703e-16,8.88178e-16,0,0,1,0,0.998926,1.20234
+scene_swapped,new,random 2,192,1.30275e-16,9.99201e-16,0,0,1,0,0.997809,1.79091
+scene_swapped,familiar,"normal, centered SVD",192,8.33094e-17,8.88178e-16,0,0,1,0,0.97978,3.20394
+scene_swapped,familiar,"normal, uncentered SVD",192,1.11079e-16,8.88178e-16,0,0,1,0,0.978166,3.47078
+scene_swapped,familiar,random 0,192,1.22187e-16,9.99201e-16,0,0,1,0,0.996126,1.57324
+scene_swapped,familiar,random 1,192,7.77555e-17,7.77156e-16,0,0,1,0,0.998284,1.04656
+scene_swapped,familiar,random 2,192,1.22187e-16,6.66134e-16,0,0,1,0,0.998488,0.975387
+put_back_first,train,"normal, centered SVD",504,1.35491e-16,9.99201e-16,0,0,1,0,0.995545,1.57911
+put_back_first,train,"normal, uncentered SVD",504,1.80655e-16,1.11022e-15,0,0,1,0,0.995742,1.49705
+put_back_first,train,random 0,504,1.12909e-16,1.33227e-15,0,0,1,0,0.997472,1.20876
+put_back_first,train,random 1,504,1.10087e-16,8.88178e-16,0,0,1,0,0.998342,1.00131
+put_back_first,train,random 2,504,1.12909e-16,9.99201e-16,0,0,1,0,0.998262,0.948515
+put_back_first,train,"normal, centered SVD",136,1.83885e-16,8.88178e-16,0,0,1,0,0.995942,1.44058
+put_back_first,train,"normal, uncentered SVD",136,1.609e-16,8.88178e-16,0,0,1,0,0.996662,1.37243
+put_back_first,train,random 0,136,1.26421e-16,7.77156e-16,0,0,1,0,0.9976,1.24595
+put_back_first,train,random 1,136,9.19426e-17,9.99201e-16,0,0,1,0,0.998454,0.952083
+put_back_first,train,random 2,136,1.37914e-16,6.66134e-16,0,0,1,0,0.997714,1.06707
+put_back_first,support,"normal, centered SVD",192,1.85244e-16,1.11022e-15,0,0,1,0,0.989023,2.60932
+put_back_first,support,"normal, uncentered SVD",192,2.77866e-16,1.22125e-15,0,0,1,0,0.988511,2.50795
+put_back_first,support,random 0,192,1.27355e-16,8.88178e-16,0,0,1,0,0.996491,1.8546
+put_back_first,support,random 1,192,8.10443e-17,1.11022e-15,0,0,1,0,0.999077,0.95997
+put_back_first,support,random 2,192,1.042e-16,1.11022e-15,0,0,1,0,0.998201,1.25385
+put_back_first,new,"normal, centered SVD",192,1.54522e-16,1.11022e-15,0,0,1,0,0.985709,3.32201
+put_back_first,new,"normal, uncentered SVD",192,2.20746e-16,7.77156e-16,0,0,1,0,0.984746,3.54157
+put_back_first,new,random 0,192,1.65559e-16,9.99201e-16,0,0,1,0,0.99665,1.87529
+put_back_first,new,random 1,192,9.3817e-17,9.99201e-16,0,0,1,0,0.998402,1.31203
+put_back_first,new,random 2,192,9.93356e-17,8.88178e-16,0,0,1,0,0.997756,1.42592
+put_back_first,familiar,"normal, centered SVD",192,1.55511e-16,1.11022e-15,0,0,1,0,0.995916,1.4956
+put_back_first,familiar,"normal, uncentered SVD",192,1.33295e-16,1.11022e-15,0,0,1,0,0.996569,1.37554
+put_back_first,familiar,random 0,192,1.22187e-16,9.99201e-16,0,0,1,0,0.996126,1.57324
+put_back_first,familiar,random 1,192,7.77555e-17,7.77156e-16,0,0,1,0,0.998284,1.04656
+put_back_first,familiar,random 2,192,1.22187e-16,6.66134e-16,0,0,1,0,0.998488,0.975387

@@ -1,0 +1,265 @@
+{
+ "evidence": "real",
+ "data": "recorded MuJoCo episodes",
+ "budget": {
+  "small": {
+   "cal": 60,
+   "familiar": 40,
+   "varied": 12,
+   "states": null,
+   "tune": true
+  }
+ },
+ "checkpoint": "tokenizer_seed0.pt, trained for 20 epochs on a laptop only to check this pipeline; not one of the five server checkpoints",
+ "checkpoint_sha256": "ba17eb60a3f2c6858ae6893e194d6e24e1ed2dc98117d8f0e70815967bf3f692",
+ "tokenizer_trained": true,
+ "tokenizer_best_epoch": 19,
+ "tokenizer_epochs": 20,
+ "layer": "output of transformer block 3 of 4",
+ "reference_set": "image of the smooth decoder D fitted to familiar training states; it can extend beyond them",
+ "context": "the episode's own full-rate states before step t, the same for every point of a path",
+ "metric": "G_c(h) = I + lam^2 J_F(h)^T J_F(h), depends on the query through its context",
+ "episode_score": "p_start from the first step against first-step references, p_peak from the maximum over all steps against all-step references, combined as min(1, 2 min(p_start, p_peak))",
+ "settings": {
+  "full_rate": {
+   "declared": {
+    "d": 4,
+    "k": 20,
+    "pca_k": 20,
+    "rank": 4
+   },
+   "tuned": {
+    "d": 8,
+    "k": 5,
+    "pca_k": 20,
+    "rank": 4
+   }
+  },
+  "stored_steps": {
+   "declared": {
+    "d": 4,
+    "k": 20,
+    "pca_k": 20,
+    "rank": 4
+   },
+   "tuned": {
+    "d": 8,
+    "k": 5,
+    "pca_k": 20,
+    "rank": 4
+   }
+  },
+  "stored_tokens": {
+   "declared": {
+    "d": 4,
+    "k": 20,
+    "pca_k": 20,
+    "rank": 4
+   },
+   "tuned": {
+    "d": 8,
+    "k": 5,
+    "pca_k": 20,
+    "rank": 4
+   }
+  }
+ },
+ "episodes": {
+  "familiar/cal": 60,
+  "familiar/test": 40,
+  "object_position/test": 12,
+  "goal_position/test": 12,
+  "slow_motion/test": 12,
+  "more_objects/test": 12,
+  "scene_swapped/test": 12,
+  "very_ood/test": 12,
+  "stacked/test": 12,
+  "goal_occupied/test": 12,
+  "wrong_object/test": 12,
+  "grasp_failure/test": 12,
+  "repeated_grasp/test": 12,
+  "object_slip/test": 12,
+  "dragged/test": 12,
+  "put_back_first/test": 12,
+  "wrong_object_twin/test": 12,
+  "familiar_shifted/test": 40,
+  "hover_return/test": 12,
+  "distractor_first/test": 12,
+  "hover_put_back/test": 12,
+  "put_back_hover/test": 12
+ },
+ "config": {
+  "base": "configs/memory_novelty.yaml",
+  "paths": {
+   "hard_pairs": "data/normal_geodesics",
+   "results": "results/normal_geodesics"
+  },
+  "hard_pairs": {
+   "test": 50,
+   "support": 40
+  },
+  "layer": 3,
+  "states": [
+   "full_rate",
+   "stored_steps",
+   "stored_tokens"
+  ],
+  "lambdas": [
+   1,
+   "balanced"
+  ],
+  "manifold": {
+   "d": 4,
+   "hidden": 256,
+   "batch": 1024,
+   "steps": 6000,
+   "lr": 0.002
+  },
+  "neighbors": {
+   "k": 20,
+   "rank": 4
+  },
+  "solver": {
+   "knots": 8,
+   "starts": 3,
+   "max_iter": 300,
+   "gtol": 1e-05,
+   "chunk": 512
+  },
+  "tuning": {
+   "d": [
+    4,
+    8,
+    16
+   ],
+   "k": [
+    5,
+    10,
+    20,
+    50
+   ],
+   "k_rank": [
+    [
+     20,
+     4
+    ],
+    [
+     20,
+     8
+    ],
+    [
+     50,
+     8
+    ],
+    [
+     50,
+     16
+    ],
+    [
+     100,
+     16
+    ]
+   ],
+   "val_step": 4
+  },
+  "calibration": {
+   "alpha": 0.05,
+   "minimum": 39
+  },
+  "benchmark": {
+   "conditions": [
+    "familiar",
+    "object_position",
+    "object_slip",
+    "put_back_first",
+    "scene_swapped"
+   ],
+   "queries": 250,
+   "knots": [
+    8,
+    16,
+    32
+   ],
+   "starts": 6
+  },
+  "hard": {
+   "hover_return": {
+    "twin": "familiar",
+    "label": "Extra trip to the goal and back"
+   },
+   "distractor_first": {
+    "twin": "wrong_object_twin",
+    "label": "Distractor moved first"
+   },
+   "hover_put_back": {
+    "twin": "put_back_hover",
+    "label": "Trip, then put down and regrasp"
+   },
+   "put_back_hover": {
+    "twin": "hover_put_back",
+    "label": "Put down and regrasp, then trip"
+   }
+  },
+  "adaptation": {
+   "conditions": [
+    "scene_swapped",
+    "object_slip",
+    "put_back_first",
+    "hover_return"
+   ],
+   "k": 1,
+   "lam": "balanced",
+   "horizon": 10,
+   "readout": {
+    "hidden": 64,
+    "steps": 1500,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "seeds": 3
+   },
+   "random_bases": 3,
+   "budgets": {
+    "full": {
+     "conditions": null,
+     "train": 250,
+     "support": 40,
+     "test": 50,
+     "familiar_test": 100,
+     "steps": 12
+    },
+    "small": {
+     "conditions": [
+      "scene_swapped",
+      "put_back_first"
+     ],
+     "train": 80,
+     "support": 24,
+     "test": 24,
+     "familiar_test": 24,
+     "steps": 8
+    }
+   }
+  },
+  "budgets": {
+   "full": {
+    "cal": null,
+    "familiar": null,
+    "varied": null,
+    "states": null,
+    "tune": true
+   },
+   "small": {
+    "cal": 60,
+    "familiar": 40,
+    "varied": 12,
+    "states": null,
+    "tune": true
+   }
+  }
+ },
+ "device": "cpu",
+ "python": "3.8.20",
+ "torch": "2.4.1",
+ "minutes": 30.7,
+ "peak_memory_mb": 1686
+}

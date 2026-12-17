@@ -1,0 +1,104 @@
+{
+ "evidence": "real",
+ "data": "recorded MuJoCo episodes",
+ "checkpoint": "tokenizer_seed0.pt, trained for 20 epochs on a laptop only to check this pipeline; not one of the five server checkpoints",
+ "checkpoint_sha256": "ba17eb60a3f2c6858ae6893e194d6e24e1ed2dc98117d8f0e70815967bf3f692",
+ "tokenizer_epochs": 20,
+ "budget": {
+  "small": {
+   "conditions": [
+    "scene_swapped",
+    "put_back_first"
+   ],
+   "train": 80,
+   "support": 24,
+   "test": 24,
+   "familiar_test": 24,
+   "steps": 8
+  }
+ },
+ "lam": "balanced",
+ "sizes": {
+  "scene_swapped": {
+   "support_logs": 192,
+   "refitted_val_error_share": 0.06190834194421768,
+   "train": {
+    "episodes": 80,
+    "samples": 640
+   },
+   "support": {
+    "episodes": 24,
+    "samples": 192
+   },
+   "new": {
+    "episodes": 24,
+    "samples": 192
+   },
+   "familiar": {
+    "episodes": 24,
+    "samples": 192
+   }
+  },
+  "put_back_first": {
+   "support_logs": 192,
+   "refitted_val_error_share": 0.06172516569495201,
+   "train": {
+    "episodes": 80,
+    "samples": 640
+   },
+   "support": {
+    "episodes": 24,
+    "samples": 192
+   },
+   "new": {
+    "episodes": 24,
+    "samples": 192
+   },
+   "familiar": {
+    "episodes": 24,
+    "samples": 192
+   }
+  }
+ },
+ "config": {
+  "conditions": [
+   "scene_swapped",
+   "object_slip",
+   "put_back_first",
+   "hover_return"
+  ],
+  "k": 1,
+  "lam": "balanced",
+  "horizon": 10,
+  "readout": {
+   "hidden": 64,
+   "steps": 1500,
+   "lr": 0.003,
+   "weight_decay": 0.01,
+   "seeds": 3
+  },
+  "random_bases": 3,
+  "budgets": {
+   "full": {
+    "conditions": null,
+    "train": 250,
+    "support": 40,
+    "test": 50,
+    "familiar_test": 100,
+    "steps": 12
+   },
+   "small": {
+    "conditions": [
+     "scene_swapped",
+     "put_back_first"
+    ],
+    "train": 80,
+    "support": 24,
+    "test": 24,
+    "familiar_test": 24,
+    "steps": 8
+   }
+  }
+ },
+ "minutes": 14.8
+}

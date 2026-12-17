@@ -1,0 +1,8 @@
+block,regime,episodes,first_alarm,events
+0,familiar,20,,
+1,scene_swapped,20,0,"0: shape alarm; 12: expand, new motion"
+2,familiar,20,4,"4: motion alarm; 16: recall familiar, recall motion"
+3,put_back_first,20,0,"0: shape alarm; 12: expand, new motion"
+4,object_slip,20,,
+5,scene_swapped,20,1,"1: motion alarm; 13: recall expanded 1, recall motion"
+6,"familiar, played backwards",24,0,0: motion alarm; 12: new motion

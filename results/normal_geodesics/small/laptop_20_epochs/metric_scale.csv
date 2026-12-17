@@ -1,0 +1,13 @@
+states,reference,lam,value,mean_eigenvalue_of_second_term,largest_eigenvalue_of_second_term_median,rank_of_J_F_median
+full_rate,all,1,1,0.0267076,0.0404731,126
+full_rate,all,balanced,6.11903,1,1.51541,126
+stored_steps,all,1,1,0.0260915,0.0416221,126
+stored_steps,all,balanced,6.19085,1,1.59523,126
+stored_tokens,all,1,1,0.0756417,1.23902,64
+stored_tokens,all,balanced,3.63596,1,16.3801,64
+full_rate,first,1,1,0.0300473,0.0579752,126
+full_rate,first,balanced,5.76896,1,1.92947,126
+stored_steps,first,1,1,0.0214526,0.0295811,126
+stored_steps,first,balanced,6.82747,1,1.3789,126
+stored_tokens,first,1,1,0.0740935,1.23858,60
+stored_tokens,first,balanced,3.67375,1,16.7164,60

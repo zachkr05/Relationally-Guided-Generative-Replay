@@ -1,0 +1,126 @@
+seed,rule,regime,set,meaning,old_motion_model
+10,Frozen,familiar,1.00199,0.0676709,0.00541227
+10,"Free codes, every regime",familiar,1.3939,1.75183,0.891383
+10,"Pinned codes, every regime",familiar,1.18409,1.12741,0.174549
+10,One shared direction per regime,familiar,0.95189,0.0676709,0.00541227
+10,"Diagnose, then act (no labels)",familiar,1.00199,0.0693646,0.00529869
+10,Frozen,bend,1.58554,1.22695,0.005737
+10,"Free codes, every regime",bend,1.36869,2.19411,1.67776
+10,"Pinned codes, every regime",bend,1.21351,1.5674,0.480738
+10,One shared direction per regime,bend,1.11907,1.22695,0.005737
+10,"Diagnose, then act (no labels)",bend,1.12157,0.515096,-0.00642719
+10,Frozen,opposite,1.58134,1.22912,0.00564707
+10,"Free codes, every regime",opposite,1.60758,2.08103,0.770673
+10,"Pinned codes, every regime",opposite,1.43389,1.75851,0.296227
+10,One shared direction per regime,opposite,1.11511,1.22912,0.00564707
+10,"Diagnose, then act (no labels)",opposite,1.10976,0.488551,-0.0092381
+10,Frozen,reversed,1.00174,0.0672907,3.03651
+10,"Free codes, every regime",reversed,1.36246,1.705,3.95274
+10,"Pinned codes, every regime",reversed,1.15935,1.06044,3.25794
+10,One shared direction per regime,reversed,0.951718,0.0672907,3.03651
+10,"Diagnose, then act (no labels)",reversed,1.00177,0.0689408,3.03652
+10,Frozen,factor,2.14316,,0.0078507
+10,"Free codes, every regime",factor,2.14832,,1.81313
+10,"Pinned codes, every regime",factor,2.19534,,0.332218
+10,One shared direction per regime,factor,1.72677,,0.0078507
+10,"Diagnose, then act (no labels)",factor,1.03895,,0.0078507
+11,Frozen,familiar,1.00649,0.0970287,0.00447435
+11,"Free codes, every regime",familiar,1.41665,1.22214,0.881445
+11,"Pinned codes, every regime",familiar,1.32207,1.1471,0.164031
+11,One shared direction per regime,familiar,0.957202,0.0970287,0.00447435
+11,"Diagnose, then act (no labels)",familiar,1.00642,0.0970287,0.00447435
+11,Frozen,bend,1.60416,1.24368,0.00423231
+11,"Free codes, every regime",bend,1.45463,1.45771,5.50803
+11,"Pinned codes, every regime",bend,1.2117,1.39139,0.291632
+11,One shared direction per regime,bend,1.16906,1.24368,0.00423231
+11,"Diagnose, then act (no labels)",bend,1.03032,1.24238,0.00395999
+11,Frozen,opposite,1.58837,1.24222,0.00587815
+11,"Free codes, every regime",opposite,2.06415,1.98327,0.893562
+11,"Pinned codes, every regime",opposite,1.80158,1.94081,0.302134
+11,One shared direction per regime,opposite,1.16903,1.24222,0.00587815
+11,"Diagnose, then act (no labels)",opposite,1.02876,1.2294,0.0034476
+11,Frozen,reversed,1.00679,0.0983882,2.97787
+11,"Free codes, every regime",reversed,1.41858,1.20803,3.4014
+11,"Pinned codes, every regime",reversed,1.30502,1.12078,3.05496
+11,One shared direction per regime,reversed,0.957825,0.0983882,2.97787
+11,"Diagnose, then act (no labels)",reversed,1.00673,0.0983882,2.97787
+11,Frozen,factor,2.14725,,0.00792688
+11,"Free codes, every regime",factor,2.24973,,2.53105
+11,"Pinned codes, every regime",factor,2.29842,,0.27072
+11,One shared direction per regime,factor,1.75698,,0.00792688
+11,"Diagnose, then act (no labels)",factor,1.0724,,0.00805332
+12,Frozen,familiar,1.00491,0.0769431,0.025988
+12,"Free codes, every regime",familiar,1.43609,1.53941,3.33436
+12,"Pinned codes, every regime",familiar,1.24472,1.05876,0.308478
+12,One shared direction per regime,familiar,0.956095,0.0769431,0.025988
+12,"Diagnose, then act (no labels)",familiar,1.00479,0.0769431,0.025988
+12,Frozen,bend,1.59811,1.24675,0.0274873
+12,"Free codes, every regime",bend,1.21537,1.40316,6.50515
+12,"Pinned codes, every regime",bend,1.21848,1.43677,0.51077
+12,One shared direction per regime,bend,1.12321,1.24675,0.0274873
+12,"Diagnose, then act (no labels)",bend,1.15593,0.593858,0.00746313
+12,Frozen,opposite,1.59666,1.24165,0.0264359
+12,"Free codes, every regime",opposite,2.1763,2.4197,2.93369
+12,"Pinned codes, every regime",opposite,1.58416,1.80607,0.722773
+12,One shared direction per regime,opposite,1.1307,1.24165,0.0264359
+12,"Diagnose, then act (no labels)",opposite,1.13917,0.556293,0.0178815
+12,Frozen,reversed,1.00261,0.0759619,3.28832
+12,"Free codes, every regime",reversed,1.45121,1.5737,6.99502
+12,"Pinned codes, every regime",reversed,1.27095,1.09617,3.46547
+12,One shared direction per regime,reversed,0.953869,0.0759619,3.28832
+12,"Diagnose, then act (no labels)",reversed,1.00253,0.0759619,3.28832
+12,Frozen,factor,2.22047,,0.0285371
+12,"Free codes, every regime",factor,2.26347,,4.7194
+12,"Pinned codes, every regime",factor,2.28848,,0.635908
+12,One shared direction per regime,factor,1.74326,,0.0285371
+12,"Diagnose, then act (no labels)",factor,1.06809,,0.0285371
+13,Frozen,familiar,1.00087,0.064944,0.00491723
+13,"Free codes, every regime",familiar,1.43515,1.69023,2.50661
+13,"Pinned codes, every regime",familiar,1.20303,1.04575,0.192377
+13,One shared direction per regime,familiar,0.950421,0.064944,0.00491723
+13,"Diagnose, then act (no labels)",familiar,1.0007,0.064944,0.00491723
+13,Frozen,bend,1.58237,1.23616,0.00658405
+13,"Free codes, every regime",bend,1.19894,1.68731,3.60593
+13,"Pinned codes, every regime",bend,1.21519,1.56702,0.367288
+13,One shared direction per regime,bend,1.09919,1.23616,0.00658405
+13,"Diagnose, then act (no labels)",bend,1.10989,0.495521,-0.00757515
+13,Frozen,opposite,1.59295,1.23239,0.0044198
+13,"Free codes, every regime",opposite,2.07124,2.43006,2.42263
+13,"Pinned codes, every regime",opposite,1.51239,1.66436,0.385283
+13,One shared direction per regime,opposite,1.09449,1.23239,0.0044198
+13,"Diagnose, then act (no labels)",opposite,1.13329,0.541319,0.00467684
+13,Frozen,reversed,1.00017,0.0649531,2.90406
+13,"Free codes, every regime",reversed,1.41592,1.62393,5.53652
+13,"Pinned codes, every regime",reversed,1.2022,1.04115,3.108
+13,One shared direction per regime,reversed,0.949555,0.0649531,2.90406
+13,"Diagnose, then act (no labels)",reversed,1.00001,0.0649531,2.90406
+13,Frozen,factor,2.06348,,0.0047513
+13,"Free codes, every regime",factor,2.05178,,3.46601
+13,"Pinned codes, every regime",factor,2.15703,,0.252164
+13,One shared direction per regime,factor,1.6233,,0.0047513
+13,"Diagnose, then act (no labels)",factor,1.02523,,0.0047513
+14,Frozen,familiar,1.00301,0.0784748,0.0723144
+14,"Free codes, every regime",familiar,1.43689,1.41963,1.06963
+14,"Pinned codes, every regime",familiar,1.2016,1.13369,0.474236
+14,One shared direction per regime,familiar,0.952321,0.0784748,0.0723144
+14,"Diagnose, then act (no labels)",familiar,1.00299,0.0810784,0.0722297
+14,Frozen,bend,1.57905,1.22458,0.0709341
+14,"Free codes, every regime",bend,1.19195,1.41654,0.620935
+14,"Pinned codes, every regime",bend,1.17774,1.31671,0.177582
+14,One shared direction per regime,bend,1.11872,1.22458,0.0709341
+14,"Diagnose, then act (no labels)",bend,1.12485,0.537278,0.0528072
+14,Frozen,opposite,1.58362,1.22571,0.0743591
+14,"Free codes, every regime",opposite,1.85986,2.23915,2.57355
+14,"Pinned codes, every regime",opposite,1.44598,1.95612,1.31473
+14,One shared direction per regime,opposite,1.12519,1.22571,0.0743591
+14,"Diagnose, then act (no labels)",opposite,1.1122,0.493884,0.0571017
+14,Frozen,reversed,1.00169,0.0747949,2.84869
+14,"Free codes, every regime",reversed,1.39157,1.38105,3.80615
+14,"Pinned codes, every regime",reversed,1.21089,1.15392,3.22909
+14,One shared direction per regime,reversed,0.951097,0.0747949,2.84869
+14,"Diagnose, then act (no labels)",reversed,1.00167,0.0766615,2.84855
+14,Frozen,factor,2.10175,,0.0733216
+14,"Free codes, every regime",factor,2.17233,,2.05237
+14,"Pinned codes, every regime",factor,2.18537,,0.524661
+14,One shared direction per regime,factor,1.67815,,0.0733216
+14,"Diagnose, then act (no labels)",factor,1.06726,,0.0733216

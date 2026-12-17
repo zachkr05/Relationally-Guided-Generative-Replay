@@ -1,0 +1,49 @@
+regime,measure,rule,value,scenes,minus_frozen,minus_frozen_low,minus_frozen_high
+familiar,squared distance,Frozen,1.0476,24,,,
+familiar,squared distance,"Bend every regime, free codes",1.2146,24,0.1669,0.1296,0.2074
+familiar,squared distance,"Bend every regime, pinned codes",1.1921,24,0.1445,0.1204,0.1712
+familiar,squared distance,"Diagnose, then act (no labels)",1.0390,24,-0.0086,-0.0152,-0.0028
+familiar,frozen heads,Frozen,0.0213,24,,,
+familiar,frozen heads,"Bend every regime, free codes",0.0214,24,0.0001,-0.0002,0.0003
+familiar,frozen heads,"Bend every regime, pinned codes",0.0214,24,0.0000,-0.0000,0.0001
+familiar,frozen heads,"Diagnose, then act (no labels)",0.0213,24,0.0000,-0.0000,0.0000
+familiar,change of old codes,Frozen,0.0000,24,,,
+familiar,change of old codes,"Bend every regime, free codes",0.3574,24,0.3574,0.3182,0.4019
+familiar,change of old codes,"Bend every regime, pinned codes",0.1927,24,0.1927,0.1684,0.2183
+familiar,change of old codes,"Diagnose, then act (no labels)",0.0000,24,0.0000,0.0000,0.0000
+scene_swapped,squared distance,Frozen,1.8273,24,,,
+scene_swapped,squared distance,"Bend every regime, free codes",1.4191,24,-0.4082,-0.5442,-0.2703
+scene_swapped,squared distance,"Bend every regime, pinned codes",1.5057,24,-0.3216,-0.4458,-0.1881
+scene_swapped,squared distance,"Diagnose, then act (no labels)",1.3294,24,-0.4979,-0.6075,-0.3989
+scene_swapped,frozen heads,Frozen,0.0469,24,,,
+scene_swapped,frozen heads,"Bend every regime, free codes",0.0470,24,0.0001,-0.0004,0.0006
+scene_swapped,frozen heads,"Bend every regime, pinned codes",0.0475,24,0.0005,0.0001,0.0010
+scene_swapped,frozen heads,"Diagnose, then act (no labels)",0.0471,24,0.0002,-0.0002,0.0005
+scene_swapped,change of old codes,Frozen,0.0000,24,,,
+scene_swapped,change of old codes,"Bend every regime, free codes",1.1012,24,1.1012,1.0065,1.1961
+scene_swapped,change of old codes,"Bend every regime, pinned codes",0.9588,24,0.9588,0.8726,1.0428
+scene_swapped,change of old codes,"Diagnose, then act (no labels)",0.0000,24,0.0000,0.0000,0.0000
+put_back_first,squared distance,Frozen,2.2471,24,,,
+put_back_first,squared distance,"Bend every regime, free codes",2.0674,24,-0.1797,-0.2683,-0.0951
+put_back_first,squared distance,"Bend every regime, pinned codes",2.0846,24,-0.1625,-0.2377,-0.0862
+put_back_first,squared distance,"Diagnose, then act (no labels)",1.4619,24,-0.7852,-0.9082,-0.6638
+put_back_first,frozen heads,Frozen,0.0603,24,,,
+put_back_first,frozen heads,"Bend every regime, free codes",0.0605,24,0.0002,-0.0013,0.0020
+put_back_first,frozen heads,"Bend every regime, pinned codes",0.0591,24,-0.0012,-0.0021,-0.0002
+put_back_first,frozen heads,"Diagnose, then act (no labels)",0.0596,24,-0.0007,-0.0019,0.0005
+put_back_first,change of old codes,Frozen,0.0000,24,,,
+put_back_first,change of old codes,"Bend every regime, free codes",0.5529,24,0.5529,0.4899,0.6237
+put_back_first,change of old codes,"Bend every regime, pinned codes",0.3297,24,0.3297,0.2669,0.3989
+put_back_first,change of old codes,"Diagnose, then act (no labels)",0.0000,24,0.0000,0.0000,0.0000
+object_slip,squared distance,Frozen,1.7136,21,,,
+object_slip,squared distance,"Bend every regime, free codes",1.6966,21,-0.0170,-0.0706,0.0386
+object_slip,squared distance,"Bend every regime, pinned codes",1.5934,21,-0.1202,-0.1541,-0.0873
+object_slip,squared distance,"Diagnose, then act (no labels)",1.5922,21,-0.1213,-0.1588,-0.0892
+object_slip,frozen heads,Frozen,0.1094,21,,,
+object_slip,frozen heads,"Bend every regime, free codes",0.1047,21,-0.0047,-0.0057,-0.0038
+object_slip,frozen heads,"Bend every regime, pinned codes",0.1053,21,-0.0042,-0.0052,-0.0032
+object_slip,frozen heads,"Diagnose, then act (no labels)",0.1073,21,-0.0021,-0.0027,-0.0016
+object_slip,change of old codes,Frozen,0.0000,21,,,
+object_slip,change of old codes,"Bend every regime, free codes",0.7119,21,0.7119,0.6370,0.7871
+object_slip,change of old codes,"Bend every regime, pinned codes",0.3578,21,0.3578,0.3102,0.4125
+object_slip,change of old codes,"Diagnose, then act (no labels)",0.0000,21,0.0000,0.0000,0.0000

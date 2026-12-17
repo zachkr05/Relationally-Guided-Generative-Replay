@@ -1,0 +1,15 @@
+condition,d,update,seconds,slide,normal_change,tilt_95
+scene_swapped,8,"Bend, free codes",144.5,0.1384,0.263117,53.8467
+scene_swapped,8,"Bend, pinned codes",134.5,0.0547043,0.194351,33.9884
+scene_swapped,8,"Bend, pinned, one linear step",41.1,0.0395406,0.133633,25.1266
+scene_swapped,8,"Bend, pinned, task-aware metric",164.9,0.0679481,0.225798,33.3979
+scene_swapped,8,"Autoencoder retrained, encoder frozen",11.3,0.124611,0.376917,63.0545
+scene_swapped,8,"Autoencoder retrained, both parts",11.7,1.02365,0.841186,65.4334
+scene_swapped,8,"Modulation, context given",207.3,0.087572,0.253053,14.2975
+put_back_first,8,"Bend, free codes",119.7,0.160724,0.27464,70.3438
+put_back_first,8,"Bend, pinned codes",101.8,0.0501019,0.202544,29.0749
+put_back_first,8,"Bend, pinned, one linear step",36.7,0.0286676,0.0961339,15.7911
+put_back_first,8,"Bend, pinned, task-aware metric",97.9,0.0583239,0.205523,29.0627
+put_back_first,8,"Autoencoder retrained, encoder frozen",11,0.121351,0.369158,78.2361
+put_back_first,8,"Autoencoder retrained, both parts",11.1,1.21877,0.736925,82.2922
+put_back_first,8,"Modulation, context given",174,0.0590408,0.172922,10.4343

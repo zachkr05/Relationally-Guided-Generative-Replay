@@ -1,0 +1,36 @@
+seed,new_coordinates,k,set
+10,none,0,2.21763
+10,shared directions,1,1.81599
+10,shared directions,2,1.54734
+10,shared directions,4,1.2056
+10,shared directions,8,1.05372
+10,shared directions,16,1.0299
+10,direction varies with the code,1,1.03908
+11,none,0,2.16629
+11,shared directions,1,1.82236
+11,shared directions,2,1.51965
+11,shared directions,4,1.20094
+11,shared directions,8,1.06016
+11,shared directions,16,1.04971
+11,direction varies with the code,1,1.08381
+12,none,0,2.13175
+12,shared directions,1,1.73752
+12,shared directions,2,1.46123
+12,shared directions,4,1.11852
+12,shared directions,8,1.02591
+12,shared directions,16,1.02091
+12,direction varies with the code,1,1.02369
+13,none,0,2.19532
+13,shared directions,1,1.78862
+13,shared directions,2,1.53906
+13,shared directions,4,1.16962
+13,shared directions,8,1.04163
+13,shared directions,16,1.02871
+13,direction varies with the code,1,1.06627
+14,none,0,2.07944
+14,shared directions,1,1.71161
+14,shared directions,2,1.45651
+14,shared directions,4,1.14742
+14,shared directions,8,1.03803
+14,shared directions,16,1.0182
+14,direction varies with the code,1,1.01715

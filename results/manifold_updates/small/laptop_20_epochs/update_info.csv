@@ -1,0 +1,3 @@
+condition,d,log_vectors,anchored_share,context_noise,context_right_train,context_right_support,context_right_new,context_right_familiar,context_right_val,cosine_log_and_residual
+scene_swapped,8,192,0.864062,1.7723,1,0.890625,0.9375,1,0.997706,0.997205
+put_back_first,8,192,0.792188,1.77785,1,0.630208,0.932292,0.984375,0.997706,0.999273

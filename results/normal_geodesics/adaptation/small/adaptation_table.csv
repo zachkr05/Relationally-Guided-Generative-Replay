@@ -1,0 +1,133 @@
+condition,test,kind,name,inference,readout,dimensions,loss,auroc,scenes,minus_random,minus_random_low,minus_random_high,minus_unprojected,minus_unprojected_low,minus_unprojected_high,minus_refitted_autoencoder,minus_refitted_autoencoder_low,minus_refitted_autoencoder_high,minus_no_expansion,minus_no_expansion_low,minus_no_expansion_high,minus_frozen_token,minus_frozen_token_low,minus_frozen_token_high
+scene_swapped,new,coordinates,none,fixed,training and support,4.0000,0.1146,0.9809,24,0.0151,0.0026,0.0258,0.0049,-0.0036,0.0130,0.0167,-0.0227,0.0490,,,,,,
+scene_swapped,new,coordinates,"normal, centered SVD",fixed,training and support,5.0000,0.1100,0.9859,24,0.0106,0.0006,0.0217,0.0003,-0.0003,0.0009,0.0121,-0.0277,0.0414,-0.0046,-0.0126,0.0038,,,
+scene_swapped,new,coordinates,"normal, centered SVD",joint,training and support,5.0000,0.1080,0.9862,24,0.0077,-0.0031,0.0195,0.0008,-0.0018,0.0033,0.0102,-0.0299,0.0392,-0.0065,-0.0153,0.0023,,,
+scene_swapped,new,coordinates,"normal, uncentered SVD",fixed,training and support,5.0000,0.1179,0.9827,24,0.0185,0.0079,0.0292,0.0083,0.0043,0.0119,0.0200,-0.0203,0.0503,0.0034,-0.0038,0.0093,,,
+scene_swapped,new,coordinates,"normal, uncentered SVD",joint,training and support,5.0000,0.1178,0.9822,24,0.0175,0.0052,0.0295,0.0106,0.0053,0.0157,0.0199,-0.0202,0.0496,0.0032,-0.0053,0.0101,,,
+scene_swapped,new,coordinates,unprojected SVD,fixed,training and support,5.0000,0.1097,0.9859,24,0.0102,0.0001,0.0211,,,,0.0118,-0.0279,0.0412,-0.0049,-0.0130,0.0036,,,
+scene_swapped,new,coordinates,unprojected SVD,joint,training and support,5.0000,0.1072,0.9866,24,0.0069,-0.0049,0.0195,,,,0.0093,-0.0300,0.0389,-0.0074,-0.0164,0.0024,,,
+scene_swapped,new,coordinates,random directions,fixed,training and support,5.0000,0.0994,0.9853,24,,,,-0.0102,-0.0211,-0.0001,0.0015,-0.0329,0.0293,-0.0151,-0.0258,-0.0026,,,
+scene_swapped,new,coordinates,random directions,joint,training and support,5.0000,0.1003,0.9850,24,,,,-0.0069,-0.0195,0.0049,0.0024,-0.0317,0.0306,-0.0143,-0.0252,-0.0016,,,
+scene_swapped,new,coordinates,refitted autoencoder,fixed,training and support,5.0000,0.0979,0.9838,24,-0.0015,-0.0293,0.0329,-0.0118,-0.0412,0.0279,,,,-0.0167,-0.0490,0.0227,,,
+scene_swapped,new,representation,input,-,training and support,618.0000,0.0333,0.9978,24,,,,,,,,,,,,,-0.0193,-0.0607,0.0188
+scene_swapped,new,representation,graph,-,training and support,128.0000,0.0341,0.9969,24,,,,,,,,,,,,,-0.0185,-0.0504,0.0012
+scene_swapped,new,representation,fusion,-,training and support,128.0000,0.0313,0.9975,24,,,,,,,,,,,,,-0.0212,-0.0570,0.0040
+scene_swapped,new,representation,layer1,-,training and support,128.0000,0.0578,0.9940,24,,,,,,,,,,,,,0.0052,-0.0179,0.0283
+scene_swapped,new,representation,layer2,-,training and support,128.0000,0.0639,0.9954,24,,,,,,,,,,,,,0.0113,-0.0066,0.0309
+scene_swapped,new,representation,layer3,-,training and support,128.0000,0.0630,0.9950,24,,,,,,,,,,,,,0.0104,-0.0015,0.0246
+scene_swapped,new,representation,full_memory,-,training and support,128.0000,0.0526,0.9954,24,,,,,,,,,,,,,,,
+scene_swapped,new,representation,memory,-,training and support,128.0000,0.1602,0.9697,24,,,,,,,,,,,,,0.1076,0.0478,0.1708
+scene_swapped,new,representation,z,-,training and support,4.0000,0.1146,0.9809,24,,,,,,,,,,,,,0.0620,0.0284,0.0876
+scene_swapped,new,representation,z+eta,-,training and support,5.0000,0.1080,0.9862,24,,,,,,,,,,,,,0.0555,0.0265,0.0784
+scene_swapped,new,representation,token+eta,-,training and support,129.0000,0.0453,0.9965,24,,,,,,,,,,,,,-0.0073,-0.0157,-0.0010
+scene_swapped,new,coordinates,none,fixed,training only,4.0000,0.5589,0.9030,24,,,,,,,,,,,,,,,
+scene_swapped,new,frozen heads,none,fixed,none,,0.0519,,24,0.0002,0.0002,0.0003,-0.0007,-0.0011,-0.0004,0.0051,0.0038,0.0064,,,,,,
+scene_swapped,new,frozen heads,original state,-,none,,0.0470,,24,,,,,,,0.0002,-0.0006,0.0010,-0.0049,-0.0062,-0.0037,,,
+scene_swapped,new,frozen heads,"normal, centered SVD",fixed,none,,0.0520,,24,0.0003,-0.0001,0.0006,-0.0007,-0.0011,-0.0004,0.0051,0.0038,0.0064,0.0000,-0.0003,0.0004,,,
+scene_swapped,new,frozen heads,"normal, centered SVD",joint,none,,0.0514,,24,-0.0004,-0.0011,0.0002,0.0001,-0.0000,0.0001,0.0046,0.0031,0.0059,-0.0005,-0.0013,0.0000,,,
+scene_swapped,new,frozen heads,"normal, uncentered SVD",fixed,none,,0.0518,,24,0.0001,-0.0003,0.0004,-0.0009,-0.0012,-0.0005,0.0050,0.0037,0.0063,-0.0001,-0.0005,0.0002,,,
+scene_swapped,new,frozen heads,"normal, uncentered SVD",joint,none,,0.0513,,24,-0.0005,-0.0012,0.0001,-0.0000,-0.0003,0.0002,0.0045,0.0030,0.0058,-0.0007,-0.0014,-0.0001,,,
+scene_swapped,new,frozen heads,unprojected SVD,fixed,none,,0.0527,,24,0.0009,0.0006,0.0013,,,,0.0058,0.0046,0.0069,0.0007,0.0004,0.0011,,,
+scene_swapped,new,frozen heads,unprojected SVD,joint,none,,0.0513,,24,-0.0004,-0.0011,0.0001,,,,0.0045,0.0031,0.0058,-0.0006,-0.0013,-0.0001,,,
+scene_swapped,new,frozen heads,random directions,fixed,none,,0.0517,,24,,,,-0.0009,-0.0013,-0.0006,0.0049,0.0036,0.0061,-0.0002,-0.0003,-0.0002,,,
+scene_swapped,new,frozen heads,random directions,joint,none,,0.0518,,24,,,,0.0004,-0.0001,0.0011,0.0049,0.0036,0.0061,-0.0002,-0.0002,-0.0001,,,
+scene_swapped,new,frozen heads,refitted autoencoder,fixed,none,,0.0468,,24,-0.0049,-0.0061,-0.0036,-0.0058,-0.0069,-0.0046,,,,-0.0051,-0.0064,-0.0038,,,
+scene_swapped,familiar,coordinates,none,fixed,training and support,4.0000,0.0449,0.9816,24,-0.0019,-0.0068,0.0022,-0.0033,-0.0064,-0.0000,0.0070,-0.0002,0.0132,,,,,,
+scene_swapped,familiar,coordinates,"normal, centered SVD",fixed,training and support,5.0000,0.0485,0.9836,24,0.0017,-0.0035,0.0064,0.0003,-0.0000,0.0006,0.0106,0.0022,0.0181,0.0036,0.0003,0.0069,,,
+scene_swapped,familiar,coordinates,"normal, centered SVD",joint,training and support,5.0000,0.0486,0.9833,24,0.0017,-0.0029,0.0060,-0.0013,-0.0026,-0.0002,0.0108,0.0024,0.0184,0.0037,0.0005,0.0071,,,
+scene_swapped,familiar,coordinates,"normal, uncentered SVD",fixed,training and support,5.0000,0.0494,0.9838,24,0.0026,-0.0021,0.0074,0.0012,-0.0006,0.0031,0.0115,0.0030,0.0196,0.0045,0.0015,0.0078,,,
+scene_swapped,familiar,coordinates,"normal, uncentered SVD",joint,training and support,5.0000,0.0494,0.9840,24,0.0024,-0.0016,0.0068,-0.0006,-0.0021,0.0009,0.0115,0.0032,0.0196,0.0045,0.0016,0.0079,,,
+scene_swapped,familiar,coordinates,unprojected SVD,fixed,training and support,5.0000,0.0482,0.9833,24,0.0014,-0.0039,0.0062,,,,0.0103,0.0019,0.0177,0.0033,0.0000,0.0064,,,
+scene_swapped,familiar,coordinates,unprojected SVD,joint,training and support,5.0000,0.0499,0.9842,24,0.0030,-0.0017,0.0078,,,,0.0121,0.0031,0.0208,0.0050,0.0014,0.0091,,,
+scene_swapped,familiar,coordinates,random directions,fixed,training and support,5.0000,0.0468,0.9765,24,,,,-0.0014,-0.0062,0.0039,0.0089,0.0027,0.0158,0.0019,-0.0022,0.0068,,,
+scene_swapped,familiar,coordinates,random directions,joint,training and support,5.0000,0.0469,0.9764,24,,,,-0.0030,-0.0078,0.0017,0.0091,0.0026,0.0162,0.0020,-0.0020,0.0070,,,
+scene_swapped,familiar,coordinates,refitted autoencoder,fixed,training and support,5.0000,0.0379,0.9791,24,-0.0089,-0.0158,-0.0027,-0.0103,-0.0177,-0.0019,,,,-0.0070,-0.0132,0.0002,,,
+scene_swapped,familiar,representation,input,-,training and support,618.0000,0.0410,0.9871,24,,,,,,,,,,,,,0.0053,-0.0054,0.0146
+scene_swapped,familiar,representation,graph,-,training and support,128.0000,0.0668,0.9682,24,,,,,,,,,,,,,0.0311,0.0145,0.0513
+scene_swapped,familiar,representation,fusion,-,training and support,128.0000,0.0414,0.9693,24,,,,,,,,,,,,,0.0057,-0.0047,0.0194
+scene_swapped,familiar,representation,layer1,-,training and support,128.0000,0.0416,0.9659,24,,,,,,,,,,,,,0.0059,-0.0004,0.0131
+scene_swapped,familiar,representation,layer2,-,training and support,128.0000,0.0349,0.9712,24,,,,,,,,,,,,,-0.0008,-0.0056,0.0034
+scene_swapped,familiar,representation,layer3,-,training and support,128.0000,0.0365,0.9748,24,,,,,,,,,,,,,0.0008,-0.0037,0.0049
+scene_swapped,familiar,representation,full_memory,-,training and support,128.0000,0.0357,0.9761,24,,,,,,,,,,,,,,,
+scene_swapped,familiar,representation,memory,-,training and support,128.0000,0.0804,0.9671,24,,,,,,,,,,,,,0.0447,0.0144,0.0778
+scene_swapped,familiar,representation,z,-,training and support,4.0000,0.0449,0.9816,24,,,,,,,,,,,,,0.0092,0.0021,0.0173
+scene_swapped,familiar,representation,z+eta,-,training and support,5.0000,0.0486,0.9833,24,,,,,,,,,,,,,0.0130,0.0045,0.0223
+scene_swapped,familiar,representation,token+eta,-,training and support,129.0000,0.0335,0.9772,24,,,,,,,,,,,,,-0.0022,-0.0045,-0.0005
+scene_swapped,familiar,coordinates,none,fixed,training only,4.0000,0.0369,0.9786,24,,,,,,,,,,,,,,,
+scene_swapped,familiar,frozen heads,none,fixed,none,,0.0214,,24,-0.0000,-0.0000,0.0000,-0.0001,-0.0002,-0.0000,0.0001,-0.0001,0.0002,,,,,,
+scene_swapped,familiar,frozen heads,original state,-,none,,0.0215,,24,,,,,,,0.0001,-0.0001,0.0004,0.0001,-0.0002,0.0003,,,
+scene_swapped,familiar,frozen heads,"normal, centered SVD",fixed,none,,0.0215,,24,0.0001,-0.0000,0.0002,-0.0000,-0.0001,0.0000,0.0001,0.0000,0.0003,0.0001,-0.0000,0.0002,,,
+scene_swapped,familiar,frozen heads,"normal, centered SVD",joint,none,,0.0215,,24,0.0001,-0.0000,0.0002,0.0000,-0.0000,0.0000,0.0001,0.0000,0.0003,0.0001,-0.0000,0.0002,,,
+scene_swapped,familiar,frozen heads,"normal, uncentered SVD",fixed,none,,0.0214,,24,-0.0000,-0.0001,0.0000,-0.0001,-0.0002,-0.0000,0.0001,-0.0001,0.0002,0.0000,-0.0000,0.0001,,,
+scene_swapped,familiar,frozen heads,"normal, uncentered SVD",joint,none,,0.0214,,24,-0.0000,-0.0001,0.0000,-0.0001,-0.0002,0.0000,0.0001,-0.0001,0.0002,-0.0000,-0.0001,0.0001,,,
+scene_swapped,familiar,frozen heads,unprojected SVD,fixed,none,,0.0215,,24,0.0001,0.0000,0.0002,,,,0.0002,0.0000,0.0003,0.0001,0.0000,0.0002,,,
+scene_swapped,familiar,frozen heads,unprojected SVD,joint,none,,0.0215,,24,0.0001,-0.0000,0.0002,,,,0.0001,0.0000,0.0003,0.0001,-0.0000,0.0002,,,
+scene_swapped,familiar,frozen heads,random directions,fixed,none,,0.0214,,24,,,,-0.0001,-0.0002,-0.0000,0.0001,-0.0001,0.0002,0.0000,-0.0000,0.0000,,,
+scene_swapped,familiar,frozen heads,random directions,joint,none,,0.0214,,24,,,,-0.0001,-0.0002,0.0000,0.0001,-0.0001,0.0002,0.0000,-0.0000,0.0000,,,
+scene_swapped,familiar,frozen heads,refitted autoencoder,fixed,none,,0.0213,,24,-0.0001,-0.0002,0.0001,-0.0002,-0.0003,-0.0000,,,,-0.0001,-0.0002,0.0001,,,
+put_back_first,new,coordinates,none,fixed,training and support,4.0000,0.2019,0.9386,24,0.0075,-0.0110,0.0275,0.0328,0.0089,0.0600,0.0087,-0.0249,0.0434,,,,,,
+put_back_first,new,coordinates,"normal, centered SVD",fixed,training and support,5.0000,0.1715,0.9425,24,-0.0229,-0.0412,-0.0020,0.0024,0.0000,0.0047,-0.0217,-0.0566,0.0150,-0.0304,-0.0585,-0.0053,,,
+put_back_first,new,coordinates,"normal, centered SVD",joint,training and support,5.0000,0.1724,0.9420,24,-0.0216,-0.0397,-0.0009,-0.0009,-0.0033,0.0015,-0.0209,-0.0559,0.0153,-0.0295,-0.0567,-0.0049,,,
+put_back_first,new,coordinates,"normal, uncentered SVD",fixed,training and support,5.0000,0.1649,0.9475,24,-0.0295,-0.0453,-0.0135,-0.0042,-0.0093,0.0001,-0.0283,-0.0609,0.0028,-0.0370,-0.0637,-0.0123,,,
+put_back_first,new,coordinates,"normal, uncentered SVD",joint,training and support,5.0000,0.1652,0.9468,24,-0.0287,-0.0443,-0.0127,-0.0081,-0.0157,-0.0014,-0.0280,-0.0611,0.0029,-0.0367,-0.0633,-0.0123,,,
+put_back_first,new,coordinates,unprojected SVD,fixed,training and support,5.0000,0.1691,0.9443,24,-0.0253,-0.0422,-0.0061,,,,-0.0241,-0.0577,0.0103,-0.0328,-0.0600,-0.0089,,,
+put_back_first,new,coordinates,unprojected SVD,joint,training and support,5.0000,0.1733,0.9425,24,-0.0206,-0.0391,0.0002,,,,-0.0199,-0.0552,0.0160,-0.0286,-0.0546,-0.0046,,,
+put_back_first,new,coordinates,random directions,fixed,training and support,5.0000,0.1944,0.9323,24,,,,0.0253,0.0061,0.0422,0.0011,-0.0324,0.0304,-0.0075,-0.0275,0.0110,,,
+put_back_first,new,coordinates,random directions,joint,training and support,5.0000,0.1940,0.9323,24,,,,0.0206,-0.0002,0.0391,0.0007,-0.0327,0.0297,-0.0080,-0.0280,0.0108,,,
+put_back_first,new,coordinates,refitted autoencoder,fixed,training and support,5.0000,0.1933,0.9355,24,-0.0011,-0.0304,0.0324,0.0241,-0.0103,0.0577,,,,-0.0087,-0.0434,0.0249,,,
+put_back_first,new,representation,input,-,training and support,618.0000,0.1215,0.9674,24,,,,,,,,,,,,,-0.0532,-0.1087,0.0025
+put_back_first,new,representation,graph,-,training and support,128.0000,0.3514,0.9179,24,,,,,,,,,,,,,0.1766,0.1202,0.2435
+put_back_first,new,representation,fusion,-,training and support,128.0000,0.1552,0.9628,24,,,,,,,,,,,,,-0.0196,-0.0742,0.0296
+put_back_first,new,representation,layer1,-,training and support,128.0000,0.1829,0.9184,24,,,,,,,,,,,,,0.0082,-0.0255,0.0366
+put_back_first,new,representation,layer2,-,training and support,128.0000,0.1711,0.9186,24,,,,,,,,,,,,,-0.0036,-0.0262,0.0176
+put_back_first,new,representation,layer3,-,training and support,128.0000,0.1653,0.9432,24,,,,,,,,,,,,,-0.0095,-0.0235,0.0045
+put_back_first,new,representation,full_memory,-,training and support,128.0000,0.1748,0.9456,24,,,,,,,,,,,,,,,
+put_back_first,new,representation,memory,-,training and support,128.0000,0.2797,0.9086,24,,,,,,,,,,,,,0.1050,0.0437,0.1746
+put_back_first,new,representation,z,-,training and support,4.0000,0.2019,0.9386,24,,,,,,,,,,,,,0.0272,-0.0091,0.0647
+put_back_first,new,representation,z+eta,-,training and support,5.0000,0.1724,0.9420,24,,,,,,,,,,,,,-0.0024,-0.0294,0.0224
+put_back_first,new,representation,token+eta,-,training and support,129.0000,0.1669,0.9281,24,,,,,,,,,,,,,-0.0079,-0.0214,0.0045
+put_back_first,new,coordinates,none,fixed,training only,4.0000,0.5568,0.8994,24,,,,,,,,,,,,,,,
+put_back_first,new,frozen heads,none,fixed,none,,0.0627,,24,-0.0000,-0.0001,0.0000,-0.0007,-0.0010,-0.0004,0.0022,0.0002,0.0041,,,,,,
+put_back_first,new,frozen heads,original state,-,none,,0.0606,,24,,,,,,,0.0001,-0.0010,0.0011,-0.0021,-0.0041,-0.0004,,,
+put_back_first,new,frozen heads,"normal, centered SVD",fixed,none,,0.0613,,24,-0.0014,-0.0020,-0.0009,-0.0021,-0.0028,-0.0014,0.0008,-0.0009,0.0025,-0.0014,-0.0020,-0.0008,,,
+put_back_first,new,frozen heads,"normal, centered SVD",joint,none,,0.0611,,24,-0.0016,-0.0024,-0.0010,-0.0000,-0.0001,0.0001,0.0006,-0.0010,0.0021,-0.0016,-0.0023,-0.0009,,,
+put_back_first,new,frozen heads,"normal, uncentered SVD",fixed,none,,0.0618,,24,-0.0009,-0.0014,-0.0004,-0.0016,-0.0023,-0.0010,0.0013,-0.0004,0.0029,-0.0009,-0.0014,-0.0004,,,
+put_back_first,new,frozen heads,"normal, uncentered SVD",joint,none,,0.0617,,24,-0.0011,-0.0018,-0.0005,0.0005,0.0003,0.0008,0.0011,-0.0004,0.0026,-0.0010,-0.0018,-0.0004,,,
+put_back_first,new,frozen heads,unprojected SVD,fixed,none,,0.0634,,24,0.0007,0.0003,0.0011,,,,0.0029,0.0010,0.0050,0.0007,0.0004,0.0010,,,
+put_back_first,new,frozen heads,unprojected SVD,joint,none,,0.0611,,24,-0.0016,-0.0023,-0.0010,,,,0.0006,-0.0010,0.0021,-0.0016,-0.0023,-0.0009,,,
+put_back_first,new,frozen heads,random directions,fixed,none,,0.0627,,24,,,,-0.0007,-0.0011,-0.0003,0.0022,0.0003,0.0040,0.0000,-0.0000,0.0001,,,
+put_back_first,new,frozen heads,random directions,joint,none,,0.0627,,24,,,,0.0016,0.0010,0.0023,0.0022,0.0003,0.0041,0.0001,-0.0000,0.0001,,,
+put_back_first,new,frozen heads,refitted autoencoder,fixed,none,,0.0605,,24,-0.0022,-0.0040,-0.0003,-0.0029,-0.0050,-0.0010,,,,-0.0022,-0.0041,-0.0002,,,
+put_back_first,familiar,coordinates,none,fixed,training and support,4.0000,0.0565,0.9749,24,0.0046,-0.0002,0.0098,0.0112,0.0041,0.0194,-0.0044,-0.0107,0.0011,,,,,,
+put_back_first,familiar,coordinates,"normal, centered SVD",fixed,training and support,5.0000,0.0453,0.9780,24,-0.0065,-0.0131,0.0002,0.0001,-0.0005,0.0006,-0.0155,-0.0245,-0.0085,-0.0112,-0.0194,-0.0040,,,
+put_back_first,familiar,coordinates,"normal, centered SVD",joint,training and support,5.0000,0.0458,0.9781,24,-0.0060,-0.0129,0.0010,-0.0007,-0.0014,-0.0001,-0.0151,-0.0241,-0.0080,-0.0107,-0.0192,-0.0034,,,
+put_back_first,familiar,coordinates,"normal, uncentered SVD",fixed,training and support,5.0000,0.0472,0.9787,24,-0.0047,-0.0117,0.0028,0.0020,0.0001,0.0040,-0.0137,-0.0235,-0.0054,-0.0093,-0.0180,-0.0013,,,
+put_back_first,familiar,coordinates,"normal, uncentered SVD",joint,training and support,5.0000,0.0481,0.9781,24,-0.0037,-0.0112,0.0045,0.0016,-0.0006,0.0043,-0.0127,-0.0225,-0.0046,-0.0083,-0.0174,0.0000,,,
+put_back_first,familiar,coordinates,unprojected SVD,fixed,training and support,5.0000,0.0452,0.9777,24,-0.0066,-0.0130,-0.0001,,,,-0.0156,-0.0245,-0.0083,-0.0112,-0.0194,-0.0041,,,
+put_back_first,familiar,coordinates,unprojected SVD,joint,training and support,5.0000,0.0465,0.9782,24,-0.0053,-0.0124,0.0020,,,,-0.0144,-0.0231,-0.0074,-0.0100,-0.0185,-0.0025,,,
+put_back_first,familiar,coordinates,random directions,fixed,training and support,5.0000,0.0518,0.9719,24,,,,0.0066,0.0001,0.0130,-0.0090,-0.0171,-0.0018,-0.0046,-0.0098,0.0002,,,
+put_back_first,familiar,coordinates,random directions,joint,training and support,5.0000,0.0518,0.9718,24,,,,0.0053,-0.0020,0.0124,-0.0091,-0.0172,-0.0019,-0.0047,-0.0099,0.0002,,,
+put_back_first,familiar,coordinates,refitted autoencoder,fixed,training and support,5.0000,0.0608,0.9714,24,0.0090,0.0018,0.0171,0.0156,0.0083,0.0245,,,,0.0044,-0.0011,0.0107,,,
+put_back_first,familiar,representation,input,-,training and support,618.0000,0.0343,0.9792,24,,,,,,,,,,,,,-0.0186,-0.0341,-0.0047
+put_back_first,familiar,representation,graph,-,training and support,128.0000,0.0796,0.9584,24,,,,,,,,,,,,,0.0266,0.0155,0.0387
+put_back_first,familiar,representation,fusion,-,training and support,128.0000,0.0354,0.9702,24,,,,,,,,,,,,,-0.0176,-0.0347,-0.0041
+put_back_first,familiar,representation,layer1,-,training and support,128.0000,0.0525,0.9566,24,,,,,,,,,,,,,-0.0005,-0.0082,0.0060
+put_back_first,familiar,representation,layer2,-,training and support,128.0000,0.0516,0.9551,24,,,,,,,,,,,,,-0.0014,-0.0042,0.0012
+put_back_first,familiar,representation,layer3,-,training and support,128.0000,0.0474,0.9655,24,,,,,,,,,,,,,-0.0056,-0.0107,-0.0007
+put_back_first,familiar,representation,full_memory,-,training and support,128.0000,0.0530,0.9712,24,,,,,,,,,,,,,,,
+put_back_first,familiar,representation,memory,-,training and support,128.0000,0.1142,0.9655,24,,,,,,,,,,,,,0.0613,0.0118,0.1158
+put_back_first,familiar,representation,z,-,training and support,4.0000,0.0565,0.9749,24,,,,,,,,,,,,,0.0035,-0.0095,0.0149
+put_back_first,familiar,representation,z+eta,-,training and support,5.0000,0.0458,0.9781,24,,,,,,,,,,,,,-0.0072,-0.0190,0.0031
+put_back_first,familiar,representation,token+eta,-,training and support,129.0000,0.0496,0.9641,24,,,,,,,,,,,,,-0.0034,-0.0071,-0.0006
+put_back_first,familiar,coordinates,none,fixed,training only,4.0000,0.0369,0.9786,24,,,,,,,,,,,,,,,
+put_back_first,familiar,frozen heads,none,fixed,none,,0.0214,,24,-0.0000,-0.0000,0.0000,-0.0000,-0.0001,0.0001,0.0001,-0.0001,0.0002,,,,,,
+put_back_first,familiar,frozen heads,original state,-,none,,0.0215,,24,,,,,,,0.0001,-0.0001,0.0004,0.0001,-0.0002,0.0003,,,
+put_back_first,familiar,frozen heads,"normal, centered SVD",fixed,none,,0.0214,,24,-0.0000,-0.0001,0.0001,-0.0000,-0.0000,0.0000,0.0001,-0.0001,0.0002,-0.0000,-0.0001,0.0001,,,
+put_back_first,familiar,frozen heads,"normal, centered SVD",joint,none,,0.0214,,24,-0.0000,-0.0001,0.0001,-0.0000,-0.0000,0.0000,0.0001,-0.0001,0.0002,0.0000,-0.0001,0.0001,,,
+put_back_first,familiar,frozen heads,"normal, uncentered SVD",fixed,none,,0.0214,,24,0.0000,-0.0001,0.0001,0.0000,-0.0000,0.0000,0.0001,-0.0001,0.0002,0.0000,-0.0001,0.0001,,,
+put_back_first,familiar,frozen heads,"normal, uncentered SVD",joint,none,,0.0214,,24,0.0000,-0.0001,0.0001,0.0000,0.0000,0.0000,0.0001,-0.0001,0.0002,0.0000,-0.0001,0.0001,,,
+put_back_first,familiar,frozen heads,unprojected SVD,fixed,none,,0.0214,,24,-0.0000,-0.0001,0.0001,,,,0.0001,-0.0001,0.0002,0.0000,-0.0001,0.0001,,,
+put_back_first,familiar,frozen heads,unprojected SVD,joint,none,,0.0214,,24,-0.0000,-0.0001,0.0001,,,,0.0001,-0.0001,0.0002,0.0000,-0.0001,0.0001,,,
+put_back_first,familiar,frozen heads,random directions,fixed,none,,0.0214,,24,,,,0.0000,-0.0001,0.0001,0.0001,-0.0001,0.0002,0.0000,-0.0000,0.0000,,,
+put_back_first,familiar,frozen heads,random directions,joint,none,,0.0214,,24,,,,0.0000,-0.0001,0.0001,0.0001,-0.0001,0.0002,0.0000,-0.0000,0.0000,,,
+put_back_first,familiar,frozen heads,refitted autoencoder,fixed,none,,0.0213,,24,-0.0001,-0.0002,0.0001,-0.0001,-0.0002,0.0001,,,,-0.0001,-0.0002,0.0001,,,
