@@ -1,0 +1,54 @@
+# Manifold-update experiment: bend, modulate or expand the familiar manifold. See MANIFOLD_UPDATES_README.md.
+# The settings of the diagnosis, the updates and the stream were fixed on synthetic design seeds (0 and 1). d = 8 was chosen
+# on recorded support episodes, because too many states lie beyond the reach of the d = 4 manifold. No test scene was used.
+
+base: configs/normal_geodesics.yaml     # tokenizer, episodes, splits, manifold and metric of the current experiment
+
+paths:
+  results: results/manifold_updates
+
+diagnosis:
+  k: 10                 # neighbours of the regression of V on the footpoint, each from another scene
+  draws: 2000           # permutations of whole scenes
+  alpha: 0.05
+  least_change: 1.2     # smaller ratios tau count as no change, however significant
+  explained: 0.25       # a step explains the excess if at most this share of it is left
+solver: {max_iter: 300, gtol: 1.0e-5}
+update: {steps: 1500, lr: {weights: 3.0e-3, modulation: 3.0e-2}, batch: 256, anchor: 1.0, shell: 1.0e-3, every: 1}
+anchor_neighbors: 5     # a familiar code is held in place if this many others are closer to it than any alarmed state
+linear: {anchor_weight: 10.0, damping: 1.0e-4, iterations: 200}    # damping relative to J^T J: a cautious step, not the exact projection
+directions: {hidden: 64, lr: 3.0e-3, steps: 600}
+transitions: {lag: 1, hidden: 64, lr: 3.0e-3, steps: 1500}
+stream:                 # online changes, in units of whole episodes
+  slack: 0.5
+  alpha: 0.05           # chance of a false alarm within `length` familiar episodes
+  length: 150
+  buffer: 12            # episodes collected after an alarm
+  known: 1.15           # a stored context explains them if their distance is at most this multiple of its noise
+  known_motion: 3.0     # standard deviations of the familiar episode scores
+
+real:                   # update_manifold.py, on recorded episodes
+  d: [8, 4]             # 8: at most 5% of the states lie beyond the reach. 4: as declared in the current experiment
+  lam: balanced
+  k: 1                  # new coordinates
+  update: {steps: 600, every: 5}        # overrides of the settings above
+  gap: 5                # samples between a step and the past that may serve as its episode's context
+  every_step: 3         # every third step enters the diagnosis
+  diagnosis_conditions: [familiar, object_position, goal_position, slow_motion, more_objects, scene_swapped, goal_occupied,
+                         stacked, wrong_object, grasp_failure, repeated_grasp, object_slip, dragged, put_back_first, hover_return]
+  stream:
+    stride: 4           # the stream sees every fourth step
+    d: 8
+    blocks: [[familiar, 20], [scene_swapped, 20], [familiar, 20], [put_back_first, 20], [object_slip, 20], [scene_swapped, 20]]
+    motion_check: true  # familiar test episodes played backwards as one more regime
+  motion: {d: 8, lag: 4, hidden: 128, lr: 3.0e-3, steps: 3000, smooth: 8}
+  budgets:              # support, test and familiar_test are episodes; steps are sampled per episode, as in the current experiment
+    full: {d: [8, 4], conditions: null, train: 250, support: 40, test: 50, familiar_test: 100, steps: 12, score: null}
+    small: {d: [8], conditions: [scene_swapped, put_back_first], train: 80, support: 24, test: 24, familiar_test: 24, steps: 8, score: 12}
+
+testbed:
+  seeds: [10, 11, 12, 13, 14]
+  roll: {sigma: 0.012, bump: 0.083, offset: 0.112, new: 600, hidden: 128, train: 8000, steps: 6000}
+  world: {dim: 64, sigma: 0.02, size: 0.3, hidden: 128, steps: 4000}
+  transitions: {lag: 1, hidden: 64, lr: 3.0e-3, steps: 1500}
+  blocks: [[familiar, 20], [bend, 25], [opposite, 25], [familiar, 25], [reversed, 25], [factor, 25], [bend, 20]]

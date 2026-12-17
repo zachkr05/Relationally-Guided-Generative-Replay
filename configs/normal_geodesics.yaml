@@ -1,0 +1,63 @@
+# Normal-geodesics experiment. Every script of it reads this file; see NORMAL_GEODESICS_README.md.
+
+base: configs/memory_novelty.yaml       # the tokenizer, its checkpoints, the episodes and the condition categories
+
+paths:
+  hard_pairs: data/normal_geodesics
+  results: results/normal_geodesics
+
+hard_pairs: {test: 50, support: 40}     # scenes per condition; they reuse the familiar scenes of those splits
+
+# The states that are scored. layer 3 is the output of the third of four blocks, before the stride-8 compression.
+#   full_rate      layer-3 state of every step;  F_c = block 4 and the final normalization on the episode's own prefix
+#   stored_steps   the same states, but only at the steps whose token the memory keeps
+#   stored_tokens  the stored tokens themselves; F = the frozen prediction heads, the only computation after them
+layer: 3
+states: [full_rate, stored_steps, stored_tokens]
+
+# G = I + lam^2 J_F^T J_F. lam = 0 is the Euclidean fit and always included. "balanced" is the lam at which both terms
+# have the same average eigenvalue over familiar training states.
+lambdas: [1, balanced]
+
+# Declared before any result was seen
+manifold: {d: 4, hidden: 256, batch: 1024, steps: 6000, lr: 2.0e-3}
+neighbors: {k: 20, rank: 4}             # mean k-NN, and local PCA with the same neighbours
+solver: {knots: 8, starts: 3, max_iter: 300, gtol: 1.0e-5, chunk: 512}
+
+# Second setting: chosen per method on validation scenes (conditions of category B and C; never swapped, very_ood or
+# the hard pairs), on every val_step-th step, with the same criterion for all methods
+tuning:
+  d: [4, 8, 16]
+  k: [5, 10, 20, 50]
+  k_rank: [[20, 4], [20, 8], [50, 8], [50, 16], [100, 16]]
+  val_step: 4
+
+calibration: {alpha: 0.05, minimum: 39} # fewer calibration episodes could never raise an alarm with two tests
+
+benchmark:                              # numerical checks of the solver on validation scenes
+  conditions: [familiar, object_position, object_slip, put_back_first, scene_swapped]
+  queries: 250
+  knots: [8, 16, 32]
+  starts: 6
+
+hard:                                   # categories and labels of the added episodes
+  hover_return:     {twin: familiar, label: "Extra trip to the goal and back"}
+  distractor_first: {twin: wrong_object_twin, label: Distractor moved first}
+  hover_put_back:   {twin: put_back_hover, label: "Trip, then put down and regrasp"}
+  put_back_hover:   {twin: hover_put_back, label: "Put down and regrasp, then trip"}
+
+adaptation:
+  conditions: [scene_swapped, object_slip, put_back_first, hover_return]
+  k: 1                                  # new coordinates; the variant "none" is k = 0
+  lam: balanced                         # metric of the normal projection and of the fits
+  horizon: 10                           # steps ahead for the predicted contacts and relation changes
+  readout: {hidden: 64, steps: 1500, lr: 3.0e-3, weight_decay: 1.0e-2, seeds: 3}
+  random_bases: 3
+  budgets:                              # episodes of each part, and steps sampled per episode
+    full: {conditions: null, train: 250, support: 40, test: 50, familiar_test: 100, steps: 12}
+    small: {conditions: [scene_swapped, put_back_first], train: 80, support: 24, test: 24, familiar_test: 24, steps: 8}
+
+# How many episodes are scored. The small budget is the same for every method.
+budgets:
+  full: {cal: null, familiar: null, varied: null, states: null, tune: true}
+  small: {cal: 60, familiar: 40, varied: 12, states: null, tune: true}

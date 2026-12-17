@@ -6,6 +6,8 @@ The second question is a hypothesis to test. Nothing in the code assumes that it
 
 This pipeline is separate from the behavior-cloning experiments. It does not touch the policy, `checkpoint/*.pt` or `results/*.json`.
 
+A follow-up replaces the local PCA with a learned familiar manifold and a transformer pullback metric: `NORMAL_GEODESICS_README.md`.
+
 ## Running it
 
 ```bash

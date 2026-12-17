@@ -9,6 +9,9 @@ __pycache__/
 #data
 data/memory_train
 /data/memory_novelty
+/data/normal_geodesics
+/results/normal_geodesics
+/results/manifold_updates
 # Distribution / packaging
 .Python
 build/
