@@ -1,4 +1,4 @@
-# Bend, modulate or expand: updating the familiar manifold
+# Bend, modulate, or expand: updating the familiar manifold
 
 The expansion in `NORMAL_GEODESICS_README.md` always answers a new situation with a new coordinate. This experiment asks first what kind of change the new states need, and compares several ways to make it:
 
