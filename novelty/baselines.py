@@ -1,4 +1,3 @@
-"""Baselines that do not look at neighbourhoods: global PCA, Mahalanobis, and a symbolic scene-graph check."""
 from __future__ import annotations
 
 import numpy as np
@@ -8,8 +7,6 @@ from novelty.episodes import CONTACTS_PER_NODE, FIRST_DISTRACTOR
 
 
 class GlobalStatistics:
-    """Mean and principal directions of the whole bank, shared by the two global baselines."""
-
     def __init__(self, x):
         x = x.double()
         self.mean = x.mean(0)
@@ -20,22 +17,16 @@ class GlobalStatistics:
         return (queries.double() - self.mean) @ self.v
 
     def pca_error(self, queries, explained):
-        """Reconstruction error from the principal components that explain this share of the bank's variance."""
         share = self.variance.cumsum(0) / self.variance.sum()
         r = int((share < explained - 1e-9).sum()) + 1
         return self._coordinates(queries)[:, r:].norm(dim=1)
 
     def mahalanobis(self, queries, shrinkage):
-        """Mahalanobis distance with the covariance shrunk towards a multiple of the identity."""
         variance = (1 - shrinkage) * self.variance + shrinkage * self.variance.mean()
         return (self._coordinates(queries) ** 2 / variance).sum(1).sqrt()
 
 
 def symbolic_facts(episodes):
-    """(steps, facts) counts of the scene graph's symbols: what each object is, which relations hold, what touches what.
-
-    Distractors are interchangeable, so their counts are added up. Positions and other numbers are left out.
-    """
     a = episodes.arrays
     slots = a["nodes"].shape[1]
     role = np.minimum(np.arange(slots), FIRST_DISTRACTOR)               # table, goal, gripper, target, distractor
@@ -49,8 +40,6 @@ def symbolic_facts(episodes):
 
 
 class SymbolicNovelty:
-    """How many facts separate a step from the most similar familiar step. No neural network involved."""
-
     def __init__(self, familiar):
         self.known = np.unique(symbolic_facts(familiar), axis=0)
 

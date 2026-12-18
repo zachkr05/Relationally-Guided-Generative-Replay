@@ -1,8 +1,3 @@
-"""Storage and batching of tokenizer episodes (does not need MuJoCo).
-
-A set is one .npz with every episode stored back to back along time. The geometric edge features are not
-stored, because they are a function of the node positions; rebuild_edges() restores them exactly.
-"""
 from __future__ import annotations
 
 import json
@@ -25,7 +20,6 @@ PER_STEP = ("state", "nodes", "relations", "contacts", "prev_action", "reward", 
 
 
 def rebuild_edges(nodes, relations, node_mask):
-    """nodes (..., N, F), relations (..., N, N, 8), node_mask (..., N) -> edges (..., N, N, 12)."""
     pos = nodes[..., NODE_POS]
     delta = pos[..., None, :, :] - pos[..., :, None, :]         # edge [i, j] goes from source j to receiver i
     edges = np.concatenate([delta, np.linalg.norm(delta, axis=-1, keepdims=True), relations], -1, dtype=np.float32)
@@ -34,7 +28,6 @@ def rebuild_edges(nodes, relations, node_mask):
 
 
 class EpisodeSet:
-    """Episodes of one condition and split."""
 
     def __init__(self, arrays, node_mask, meta):
         self.arrays, self.node_mask, self.meta = arrays, node_mask, meta
@@ -62,7 +55,6 @@ class EpisodeSet:
 
 
 def save_set(path, episodes):
-    """episodes: list of (arrays, node_mask, meta)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     arrays = {k: np.concatenate([a[k] for a, _, _ in episodes]) for k in PER_STEP}
@@ -81,11 +73,6 @@ def concat_sets(sets):
 
 
 def collate(episodes, device="cpu", use_reward=False):
-    """Right-pad a list of episode dicts into MemoryTokenizer inputs.
-
-    The reward is 1 only on the last step of a successful episode, so it would hand the tokenizer the outcome
-    label. It is zeroed unless use_reward is set; the input itself stays, so the architecture is unchanged.
-    """
     lengths = [len(ep["state"]) for ep in episodes]
     T = max(lengths)
 

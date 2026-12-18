@@ -1,11 +1,3 @@
-"""
-Tests of the memory-novelty pipeline
-
-    python -m unittest tests.test_memory_novelty -v
-
-The tests of the recorded data are skipped until collect_memory_novelty_data.py has been run, and the test of the
-simulated conditions is skipped when MuJoCo is not installed.
-"""
 import unittest
 from pathlib import Path
 
@@ -16,7 +8,7 @@ import yaml
 from novelty import calibration, metrics
 from novelty.baselines import GlobalStatistics, SymbolicNovelty
 from novelty.detectors import Config, SpaceDetectors, candidates
-from novelty.episodes import EpisodeSet, collate, load_set, rebuild_edges
+from novelty.episodes import EpisodeSet, collate, load_set
 from novelty.extraction import SPACES, Extractor
 from novelty.geometric_detector import LocalTangent
 from novelty.reference_bank import ReferenceBank
@@ -31,7 +23,6 @@ LENGTHS = (37, 130, 200, 8)
 
 
 def fake_episodes(lengths=LENGTHS, seed=0, condition="familiar"):
-    """Random numbers in the shape of real episodes. Only for checking the code; no result is based on them."""
     rng = np.random.default_rng(seed)
     n, mask = sum(lengths), np.arange(7) < 5
     nodes = rng.normal(size=(n, 7, 25)).astype(np.float32) * mask[:, None]
@@ -62,7 +53,7 @@ class TestLocalTangent(unittest.TestCase):
             basis, r = self.patch.basis(rank)
             _, normal = self.patch.components(rank)
             self.assertLess((basis.transpose(1, 2) @ normal[:, :, None]).abs().max(), 1e-9)
-            gram = basis.transpose(1, 2) @ basis                        # orthonormal in its first r columns
+            gram = basis.transpose(1, 2) @ basis
             want = torch.diag_embed((torch.arange(50) < r[:, None]).double())
             self.assertLess((gram - want).abs().max(), 1e-9)
 
@@ -88,10 +79,10 @@ class TestLocalTangent(unittest.TestCase):
         torch.testing.assert_close(self.patch.ranks(0.95), (share < 0.95).sum(1) + 1)
 
     def test_rank_stays_below_k_and_within_the_numerical_rank(self):
-        self.assertEqual(int(self.patch.rank.max()), 49)                # centring removes one dimension
+        self.assertEqual(int(self.patch.rank.max()), 49)
         with self.assertRaises(ValueError):
             self.patch.ranks(50)
-        flat = torch.randn(40, 50, 3) @ torch.randn(3, 128)             # neighbourhoods that span 3 dimensions
+        flat = torch.randn(40, 50, 3) @ torch.randn(3, 128)
         patch = LocalTangent(self.q, flat)
         self.assertTrue((patch.rank == 3).all() and (patch.ranks(16) == 3).all())
         for c in candidates(CFG["detectors"]):
@@ -175,7 +166,7 @@ class TestTokenizer(unittest.TestCase):
         tokenizer = build_tokenizer(CFG["model"]).eval()
         batch = self.batch([0])
         batch["robot_state"].requires_grad_(True)
-        # a random projection, because the final LayerNorm makes the plain sum of the outputs constant
+        
         (tokenizer(**batch)["full_memory"][0, 20] * torch.randn(128)).sum().backward()
         grad = batch["robot_state"].grad[0].abs().sum(1)
         self.assertTrue((grad[:21] > 0).all() and (grad[21:] == 0).all())
@@ -207,7 +198,7 @@ class TestTokenizer(unittest.TestCase):
             self.assertEqual(m.step[m.episode == i].tolist(), want)
             torch.testing.assert_close(m.x[m.episode == i], v.x[v.episode == i][want])
         limit = CFG["model"]["max_steps"]
-        with self.assertRaises(ValueError):                             # beyond the limit: an error, not a silent cut
+        with self.assertRaises(ValueError):
             self.extract.run(collate([fake_episodes((limit + 1,)).episode(0)]))
 
     def test_decoder_labels_stop_at_the_end_of_the_episode(self):
@@ -220,7 +211,7 @@ class TestTokenizer(unittest.TestCase):
     def test_the_tokenizer_gets_no_outcome_and_no_labels(self):
         batch = self.batch([0, 1])
         self.assertEqual(set(batch), {"nodes", "edges", "robot_state", "prev_action", "contacts", "reward", "node_mask", "step_mask"})
-        self.assertEqual(float(batch["reward"].abs().max()), 0.0)       # it marks the last step of a success
+        self.assertEqual(float(batch["reward"].abs().max()), 0.0)
 
     def test_an_unfrozen_tokenizer_is_refused(self):
         with self.assertRaises(ValueError):
@@ -276,7 +267,7 @@ class TestCalibrationAndMetrics(unittest.TestCase):
         novel, familiar = np.array([3.0, 2, 2, 5]), np.array([1.0, 2, 0, 4, 1])
         self.assertAlmostEqual(metrics.auroc(novel, familiar), np.mean([[(a > b) + 0.5 * (a == b) for b in familiar] for a in novel]))
         self.assertAlmostEqual(metrics.auprc(np.array([3.0, 4]), np.array([1.0, 2])), 1.0)
-        self.assertAlmostEqual(metrics.auprc(np.ones(3), np.ones(7)), 0.3)      # chance level: share of novel episodes
+        self.assertAlmostEqual(metrics.auprc(np.ones(3), np.ones(7)), 0.3)
         self.assertAlmostEqual(metrics.fpr_at_tpr(novel, familiar), 2 / 5)
         weights = metrics.scene_draws(["a", "b", "b", "c"], ["a", "b", "c", "d", "e"], 200)
         self.assertTrue((weights[0][:, 1] == weights[0][:, 2]).all() and (weights[0][:, 0] == weights[1][:, 0]).all())
@@ -319,10 +310,9 @@ class TestRecordedData(unittest.TestCase):
         cls.sets = {p.relative_to(DATA).with_suffix("").as_posix(): load_set(p) for p in sorted(DATA.glob("*/*.npz"))}
 
     def test_no_scene_is_shared_between_splits(self):
-        # wherever the cube and the goal are, down to 0.1 mm; a varied scene belongs to the split of its twin
         by_split = {}
         for name, s in self.sets.items():
-            if name.startswith("familiar_rerun"):                       # new runs of training scenes, on purpose
+            if name.startswith("familiar_rerun"):
                 continue
             split = name.split("/")[1]
             by_split.setdefault(split, set()).update(s.scene_ids)
@@ -334,7 +324,7 @@ class TestRecordedData(unittest.TestCase):
             for i, a in enumerate(splits):
                 for b in splits[i + 1:]:
                     if a + kind in by_split and b + kind in by_split:
-                        # few-shot demos (test only) may share an id with nothing in training
+
                         self.assertFalse(by_split[a + kind] & by_split[b + kind], f"{a} and {b}{kind}")
 
     def test_training_episodes_are_familiar(self):
@@ -342,9 +332,9 @@ class TestRecordedData(unittest.TestCase):
             s = self.sets[name]
             self.assertEqual({m["condition"] for m in s.meta}, {"familiar"})
             nodes = s.arrays["nodes"]
-            self.assertEqual(float(nodes[..., [4, 8, 9, 10, 11]].max()), 0.0)   # no cylinder, yellow, purple, orange, gray
-            self.assertLess(float(nodes[:, 3, 13][s.starts[:-1]].max()), 0.0)   # the object starts on its usual side ...
-            self.assertGreater(float(nodes[:, 1, 13].min()), 0.0)               # ... and the goal on the other
+            self.assertEqual(float(nodes[..., [4, 8, 9, 10, 11]].max()), 0.0)
+            self.assertLess(float(nodes[:, 3, 13][s.starts[:-1]].max()), 0.0)
+            self.assertGreater(float(nodes[:, 1, 13].min()), 0.0)
 
     def test_swapped_scenes_are_swapped(self):
         s = self.sets["scene_swapped/test"]
@@ -368,7 +358,7 @@ class TestConditions(unittest.TestCase):
         twin = record_condition("familiar", "val", 2)[0]
         for condition in ("object_slip", "put_back_first", "dragged"):
             varied, _, meta = record_condition(condition, "val", 2)
-            # the cause (lower friction, another target height) sets in a few steps before the effect is visible
+
             same = meta["onset"] - 10
             np.testing.assert_array_equal(twin["nodes"][:same], varied["nodes"][:same])
             np.testing.assert_array_equal(twin["state"][:same], varied["state"][:same])

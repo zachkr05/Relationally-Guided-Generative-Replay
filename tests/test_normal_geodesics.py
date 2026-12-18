@@ -1,11 +1,3 @@
-"""
-Tests of the normal-geodesics experiment
-
-    python -m unittest tests.test_normal_geodesics -v
-
-Everything here is synthetic: analytic cases with known solutions, and random episodes or untrained networks in the
-shape of the real ones. Only TestRecordedData reads recorded episodes; it is skipped when they are missing.
-"""
 import copy
 import hashlib
 import math
@@ -36,11 +28,10 @@ with open(ROOT / "configs/normal_geodesics.yaml") as f:
 with open(ROOT / CFG["base"]) as f:
     BASE = yaml.safe_load(f)
 double = torch.float64
-EXACT = math.sqrt(5) / 2 + math.asinh(2) / 4        # integral of sqrt(1 + 4 x^2) from 0 to 1
+EXACT = math.sqrt(5) / 2 + math.asinh(2) / 4
 
 
 def affine(n=40, dim=9, d=3, m=5, seed=0):
-    """D(z) = A z + b and F(h) = C h, with queries."""
     g = torch.Generator().manual_seed(seed)
     a, b, c, y = (torch.randn(*s, generator=g, dtype=double) for s in ((dim, d), (dim,), (m, dim), (n, dim)))
     return a, b, c, 3 * y, Everywhere(lambda z: z @ a.T + b), Everywhere(lambda h: h @ c.T)
@@ -50,17 +41,17 @@ class TestAnalyticGeodesics(unittest.TestCase):
     def test_lam_zero_is_the_euclidean_projection(self):
         a, b, _, y, decoder, _ = affine()
         z = torch.linalg.lstsq(a, (y - b).T).solution.T
-        far = torch.randn(len(y), 1, 3, dtype=double)                       # a start that is not the solution
+        far = torch.randn(len(y), 1, 3, dtype=double)
         fit = nearest_fit(decoder, y, far, 1e-9)
         torch.testing.assert_close(fit.z, z, atol=1e-6, rtol=0)
-        metric = PullbackMetric(Everywhere(torch.sin), 0.0)                 # F must not matter
+        metric = PullbackMetric(Everywhere(torch.sin), 0.0)
         g = point_to_manifold(decoder, metric, y, far[:, 0], 1e-9, 8, gtol=1e-9)
         torch.testing.assert_close(g.z, z, atol=1e-6, rtol=0)
         torch.testing.assert_close(g.length, (y - b - z @ a.T).norm(dim=1))
         torch.testing.assert_close(frozen_metric_distance(decoder, metric, y, fit.z), g.length)
 
     def test_lam_zero_on_a_curved_manifold(self):
-        decoder = Everywhere(lambda z: torch.cat([z.cos(), z.sin()], -1))   # unit circle
+        decoder = Everywhere(lambda z: torch.cat([z.cos(), z.sin()], -1))
         y = torch.tensor([[3.0, 0.0], [0.3, 0.4], [0.0, -2.0]], dtype=double)
         g = point_to_manifold(decoder, PullbackMetric(Everywhere(torch.sin), 0.0), y, torch.tensor([[0.5], [0.5], [-1.0]], dtype=double), 1e-9)
         torch.testing.assert_close(g.length, (y.norm(dim=1) - 1).abs())
@@ -79,11 +70,11 @@ class TestAnalyticGeodesics(unittest.TestCase):
             self.assertTrue(ok(g.status).all())
             torch.testing.assert_close(g.z, z, atol=1e-6, rtol=0)
             torch.testing.assert_close(g.length, exact)
-            torch.testing.assert_close(g.log, r, atol=1e-5, rtol=0)         # the log map of a constant metric is y - q
+            torch.testing.assert_close(g.log, r, atol=1e-5, rtol=0)
             torch.testing.assert_close(g.speed, exact)
-            self.assertLess(float((a.T @ G @ g.log.T).abs().max()), 1e-5)   # J_D^T G v = 0
+            self.assertLess(float((a.T @ G @ g.log.T).abs().max()), 1e-5)
             self.assertLess(float(g.tangency.max()), 1e-6)
-            self.assertGreater(float((fit.z - z).abs().max()), 1e-2)        # the Euclidean fit is a different point
+            self.assertGreater(float((fit.z - z).abs().max()), 1e-2)
             torch.testing.assert_close(frozen_metric_distance(decoder, metric, y, fit.z), exact)
 
     def test_parabola_converges_to_the_integral(self):
@@ -99,14 +90,14 @@ class TestAnalyticGeodesics(unittest.TestCase):
             self.assertEqual(int(g.status), CONVERGED)
             self.assertLess(float(g.z.abs()), 1e-6)
             self.assertLess(float(g.tangency), 1e-6)
-            self.assertTrue(math.sqrt(2) < float(g.length) < EXACT)                         # chords are shorter than the curve
+            self.assertTrue(math.sqrt(2) < float(g.length) < EXACT)
             error.append(EXACT - float(g.length)), uneven.append(float(g.unevenness)), speed.append(abs(float(g.speed) / EXACT - 1))
         self.assertLess(error[-1], 1e-4)
-        for values in (error, uneven):                                                     # second order: a quarter per doubling
+        for values in (error, uneven):
             self.assertTrue(all(0.2 < b / a < 0.3 for a, b in zip(values[1:], values[2:])), values)
         self.assertLess(speed[-1], 2e-3)
         self.assertTrue(all(b < a for a, b in zip(speed, speed[1:])))
-        velocity = g.path.diff(dim=1)[0] * 64                                              # constant speed along the path
+        velocity = g.path.diff(dim=1)[0] * 64
         mid = (g.path[0, 1:] + g.path[0, :-1]) / 2
         torch.testing.assert_close((velocity[:, 0] ** 2 * (1 + 4 * mid[:, 0] ** 2)).sqrt(), torch.full((64,), EXACT, dtype=double), rtol=1e-3, atol=0)
 
@@ -132,9 +123,9 @@ class TestAnalyticGeodesics(unittest.TestCase):
         done = ok(g.status)
         self.assertTrue(done.float().mean() > 0.9)
         self.assertTrue((g.length[done] < g.straight[done]).all())
-        self.assertTrue((fit.distance[done] <= g.length[done] + 1e-9).all())                # G >= I
-        self.assertTrue((g.length ** 2 <= g.energy * (1 + 1e-12)).all())                    # Cauchy-Schwarz
-        # moving any interior knot or the starting code raises the energy
+        self.assertTrue((fit.distance[done] <= g.length[done] + 1e-9).all())
+        self.assertTrue((g.length ** 2 <= g.energy * (1 + 1e-12)).all())
+
         problem = PathProblem(decoder, metric, y, g.z, whitening(tangent(decoder, g.z)), 16)
         line = g.q[:, None] + torch.arange(1, 16, dtype=double)[:, None] / 16 * (y - g.q)[:, None]
         bend = torch.linalg.solve(problem.basis, (g.path[:, 1:16] - line))
@@ -178,7 +169,7 @@ class TestAnalyticGeodesics(unittest.TestCase):
         self.assertEqual(float(g.tangency.max()), 0.0)
 
     def test_rank_deficient_tangent_space(self):
-        a = torch.tensor([[1.0, 2.0], [0.0, 0.0], [1.0, 2.0]], dtype=double)                # rank 1 of 2
+        a = torch.tensor([[1.0, 2.0], [0.0, 0.0], [1.0, 2.0]], dtype=double)
         decoder, c = Everywhere(lambda z: z @ a.T), torch.tensor([[0.0, 1.0, 1.0]], dtype=double)
         metric = PullbackMetric(Everywhere(lambda h: h @ c.T), 1.0)
         y = torch.tensor([[1.0, 2.0, 0.0], [0.0, 1.0, 5.0]], dtype=double)
@@ -186,7 +177,7 @@ class TestAnalyticGeodesics(unittest.TestCase):
         q = (a @ torch.linalg.pinv(a.T @ G @ a) @ a.T @ G @ y.T).T
         g = point_to_manifold(decoder, metric, y, torch.ones(2, 2, dtype=double), 1e-9, gtol=1e-9)
         self.assertTrue(ok(g.status).all())
-        torch.testing.assert_close(g.q, q, atol=1e-6, rtol=0)                               # z is not unique, q is
+        torch.testing.assert_close(g.q, q, atol=1e-6, rtol=0)
         torch.testing.assert_close(g.length, torch.einsum("ni,ij,nj->n", y - q, G, y - q).sqrt())
         self.assertLess(float(g.tangency.max()), 1e-5)
         self.assertEqual(solve_gram((a.T @ G @ a)[None], torch.eye(2, dtype=double)[None])[1].tolist(), [1])
@@ -224,8 +215,6 @@ class TestOptimizer(unittest.TestCase):
 
     def test_stall_in_the_step_that_drops_finished_rows(self):
         class Plateau:
-            """Row 3 goes down once and then has a gradient that no step can follow; the other rows are easy."""
-
             def __init__(self, centre, flat):
                 self.centre, self.flat = centre, flat
 
@@ -245,11 +234,10 @@ class TestOptimizer(unittest.TestCase):
 
 
 class TestTransformerMap(unittest.TestCase):
-    """F_c on an untrained tokenizer of the real size and on random episodes."""
 
     @classmethod
     def setUpClass(cls):
-        cls.episodes = fake_episodes()                                                      # 37, 130, 200 and 8 steps
+        cls.episodes = fake_episodes()
         cls.extract = frozen_extractor(cls.episodes)
         cls.tokenizer = cls.extract.tokenizer
         cls.blocks = RemainingBlocks(cls.tokenizer, CFG["layer"])
@@ -294,7 +282,7 @@ class TestTransformerMap(unittest.TestCase):
         torch.testing.assert_close(metric.times(y, v), G @ v)
         torch.testing.assert_close(metric.norm(y, v[:, :, 0]), torch.einsum("ni,nij,nj->n", v[:, :, 0], G, v[:, :, 0]).sqrt())
         self.assertGreater(float(torch.linalg.eigvalsh(G).min()), 1 - 1e-9)
-        # Psi really is the lift of this metric
+
         step = metric.lift((y + e * v[:, :, 0])[:, None]) - metric.lift((y - e * v[:, :, 0])[:, None])
         torch.testing.assert_close(step.norm(dim=2)[:, 0] / (2 * e), metric.norm(y, v[:, :, 0]), rtol=1e-6, atol=0)
 
@@ -303,14 +291,14 @@ class TestTransformerMap(unittest.TestCase):
         y, ((_, _, F_c),) = self.context(rows)[0], self.context(rows)[1]
         changed = {k: copy.copy(v) for k, v in self.states.items()}
         x = changed["full_rate"].x.clone()
-        x[37 + t:37 + 130] = 1e3                                                            # this step and everything later
+        x[37 + t:37 + 130] = 1e3
         changed["full_rate"].x = x
         episode = self.states["full_rate"].x[37:167]
         after = self.blocks.prefixes([x[37:167]]).context([0], [t])
         self.assertTrue(torch.equal(F_c(y[:, None]), after(y[:, None])))
         with_longer = self.blocks.prefixes([episode, self.states["full_rate"].x[167:367]]).context([0], [t])
         torch.testing.assert_close(with_longer(y[:, None]), F_c(y[:, None]), atol=1e-12, rtol=1e-12)
-        # nothing before the first step: F_c still works, and the prefix does matter later on
+
         first = self.blocks.prefixes([episode]).context([0], [0])
         self.assertTrue(torch.isfinite(first(y[:, None])).all())
         self.assertGreater(float((first(y[:, None]) - F_c(y[:, None])).abs().max()), 1e-3)
@@ -359,14 +347,14 @@ class TestTransformerMap(unittest.TestCase):
 
     def test_prediction_heads_use_trained_outputs_only(self):
         decoders = Decoders(128, [5, 10])
-        heads, h = PredictionHeads(decoders, self.episodes.node_mask), torch.randn(3, 2, 128, dtype=double)     # 5 of 7 nodes exist
+        heads, h = PredictionHeads(decoders, self.episodes.node_mask), torch.randn(3, 2, 128, dtype=double)
         self.assertEqual(heads(h).shape, (3, 2, 5 + 3 + 3 + 16 + 5 * 4 * 8 + 5 * 6 + 1 + 2 * 5 * 4 * 8))
         want = decoders.heads["contacts"](h.float()).sigmoid()[..., :30]
         self.assertLess(float((heads(h)[..., 27 + 160:27 + 190].float() - want).abs().max()), 1e-5)
 
     def test_stored_states_are_the_right_steps(self):
         stored, full, tokens = self.states["stored_steps"], self.states["full_rate"], self.states["stored_tokens"]
-        self.assertEqual(stored.step[stored.episode == 0].tolist(), [7, 15, 23, 31, 36])    # the last stride is partial
+        self.assertEqual(stored.step[stored.episode == 0].tolist(), [7, 15, 23, 31, 36])
         for i in (0, 3, 20):
             e, t = stored.episode[i], stored.step[i]
             row = self.episodes.starts[e] + t
@@ -414,6 +402,7 @@ class TestNormalBundle(unittest.TestCase):
             torch.testing.assert_close(f.basis.transpose(1, 2) @ G @ f.basis, torch.eye(k, dtype=double).expand(6, -1, -1), atol=1e-12, rtol=0)
             torch.testing.assert_close(f.moved, G @ f.basis)
             self.assertFalse(f.collapsed.any())
+
             # D_plus(z, 0) = D(z), and the rank grows by k
             zero = torch.cat([self.z, torch.zeros(6, k, dtype=double)], 1)
             torch.testing.assert_close(plus(zero[:, None])[:, 0], self.decoder(self.z[:, None])[:, 0], atol=1e-14, rtol=0)
@@ -422,7 +411,7 @@ class TestNormalBundle(unittest.TestCase):
 
     def test_collapsed_and_repeated_axes_are_reported(self):
         z = torch.zeros(1, 2, dtype=double)
-        along, other = self.a[:, :1] / self.a[:, :1].norm(), random_basis(10, 1, 0, z)      # at z = 0 the first one is tangent
+        along, other = self.a[:, :1] / self.a[:, :1].norm(), random_basis(10, 1, 0, z)
         f = ExpandedDecoder(self.decoder, self.metric, torch.cat([along, other, other], 1), 2).frame(z)
         self.assertEqual(f.collapsed.tolist(), [[True, False, True]])
         self.assertEqual(f.basis[0, :, [0, 2]].abs().max().item(), 0.0)
@@ -436,7 +425,6 @@ class TestNormalBundle(unittest.TestCase):
         torch.testing.assert_close((f.basis.transpose(1, 2) @ G @ f.basis)[:, 0, 0], torch.ones(6, dtype=double))
 
     def test_joint_refit_recovers_a_normal_displacement(self):
-        # states displaced along one unseen direction by an amount eta: the new coordinate has to find the amount
         torch.manual_seed(0)
         w = random_basis(10, 1, 3, self.z)
         truth = ExpandedDecoder(self.decoder, self.metric, w, 2)
@@ -480,7 +468,7 @@ class TestProtocol(unittest.TestCase):
             want = lambda c, s: (1 + (cal[c].to_numpy()[None] >= s.to_numpy()[:, None]).sum(1)) / (n + 1)
             both = np.minimum(1, 2 * np.minimum(want("initial", test.initial), want("max", test["max"])))
             np.testing.assert_allclose(got.p, both)
-            if possible:                                                    # 39 episodes: the smallest p is exactly 0.05
+            if possible:
                 np.testing.assert_array_equal(got.alarm, (both <= 0.05 + 1e-12).astype(float))
                 self.assertEqual(got.alarm[0], 1.0)
             else:
@@ -492,7 +480,7 @@ class TestProtocol(unittest.TestCase):
         from geodesics.summary import add_window, same_length_peaks
         episodes = [("slip", 0, 30), ("slip", 1, 12), ("familiar", 0, 20)]
         step = np.concatenate([np.arange(n) for *_, n in episodes])
-        score = step.astype(float)                                          # a score that only measures elapsed time
+        score = step.astype(float)
         stop = np.cumsum([n for *_, n in episodes])
         index = pd.DataFrame([{"states": "x", "setting": "s", "condition": c, "split": "test", "episode": e, "start": b - n, "stop": b}
                               for (c, e, n), b in zip(episodes, stop)])
@@ -533,14 +521,14 @@ class TestProtocol(unittest.TestCase):
         contacts = a["contacts"].reshape(50, 7, 6)
         contacts[:, TARGET, GRASPED] = 0
         contacts[5:12, TARGET, GRASPED] = 1
-        contacts[8, TARGET, GRASPED] = 0                                    # a flicker is not a second grasp
+        contacts[8, TARGET, GRASPED] = 0
         contacts[20:25, TARGET, GRASPED] = 1
         a["nodes"][:, TARGET, 5:12] = np.eye(7)[0]
         a["nodes"][:30, TARGET, 13], a["nodes"][:30, GOAL, 13] = -0.1, 0.1
         values = color_side_grasps(episodes)
         self.assertEqual(values[[0, 4, 5, 11, 19, 20, 29], 2].tolist(), [0, 0, 1, 1, 1, 2, 2])
         self.assertEqual(set(values[:30, 1]), {-1})
-        self.assertEqual(values[30, 2], 0)                                  # the next episode starts from zero
+        self.assertEqual(values[30, 2], 0)
         rule = Rule(episodes)
         self.assertEqual(rule(episodes).max(), 0)
         a["nodes"][:, TARGET, 5:12] = np.eye(7)[3]
@@ -549,8 +537,6 @@ class TestProtocol(unittest.TestCase):
 
 @unittest.skipUnless((ROOT / CFG["paths"]["hard_pairs"] / "hover_return/test.npz").exists(), "run collect_hard_pairs.py first")
 class TestRecordedData(unittest.TestCase):
-    """The recorded pairs really share the three values of the rule, and really start the same."""
-
     def load(self, condition, split="test"):
         hard = ROOT / CFG["paths"]["hard_pairs"] / condition / f"{split}.npz"
         return load_set(hard if hard.exists() else ROOT / BASE["paths"]["data"] / condition / f"{split}.npz")
@@ -566,7 +552,7 @@ class TestRecordedData(unittest.TestCase):
                 np.testing.assert_array_equal(a["nodes"][:onset], b["nodes"][:onset])
                 np.testing.assert_array_equal(a["state"][:onset], b["state"][:onset])
                 ends = [x[s.starts[k + 1] - 1].tolist() for x, s, k in zip(values, (varied, twins), (i, j))]
-                self.assertEqual(ends[0], ends[1], f"{condition} {scene}")                 # color, side and grasp count agree
+                self.assertEqual(ends[0], ends[1], f"{condition} {scene}")
                 self.assertTrue(varied.meta[i]["success"])
 
     def test_scenes_stay_in_their_split(self):

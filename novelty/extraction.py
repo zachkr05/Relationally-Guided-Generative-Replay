@@ -1,4 +1,3 @@
-"""Reads every intermediate representation out of a frozen MemoryTokenizer with forward hooks."""
 from __future__ import annotations
 
 import numpy as np
@@ -12,14 +11,11 @@ SPACES = ("input", "graph", "fusion", "layer1", "layer2", "layer3", "layer4", "f
 
 
 class Vectors:
-    """Vectors of one space for a set of episodes, stored back to back in time."""
-
     def __init__(self, x, episode, step):
         self.x, self.episode, self.step = x, episode, step      # (n, d), (n,) episode index, (n,) timestep
 
 
 def flat_input(inputs):
-    """Everything the tokenizer is given at a step. Edge geometry is left out: node positions determine it."""
     nodes = inputs["nodes"] * inputs["node_mask"][..., None]
     parts = [nodes, inputs["edges"][..., EDGE_RELATIONS], inputs["robot_state"], inputs["prev_action"], inputs["contacts"]]
     return torch.cat([p.flatten(2) for p in parts], dim=-1)
@@ -38,7 +34,6 @@ class Extractor:
 
     @torch.no_grad()
     def run(self, batch, first_step=None):
-        """Padded batch -> ({space: (B, T or M, d)}, real-step mask, real-token mask, token timesteps)."""
         inputs = self.scaler.inputs(batch)
         out = self.tokenizer(**inputs, first_step=first_step)
         spaces = {"input": flat_input(inputs), **self.captured, "full_memory": out["full_memory"], "memory": out["memory"]}
@@ -46,11 +41,6 @@ class Extractor:
         return spaces, batch["step_mask"], out["memory_mask"], out["timestamps"]
 
     def __call__(self, episodes, spaces=SPACES, batch_size=16, shift=0, per_batch=None):
-        """{space: Vectors} for an EpisodeSet, on the CPU, without padding and in the set's order.
-
-        shift: moves every episode this many positions later (a check on how much absolute time matters)
-        per_batch(index, batch, full_memory): optional callback, e.g. to run the decoders on the same pass
-        """
         pieces = {s: [None] * len(episodes) for s in spaces}
         tokens = [None] * len(episodes)
         order = np.argsort(episodes.lengths, kind="stable")     # similar lengths together, to limit padding

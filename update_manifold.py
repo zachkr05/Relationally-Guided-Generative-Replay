@@ -1,19 +1,3 @@
-"""
-Bend, modulate or expand? Ways to update the familiar manifold for a new situation, on recorded episodes
-
-    python update_manifold.py --budget small
-    python update_manifold.py --budget full
-    python update_manifold.py --budget full --parts adapt --runs tokenizer_seed0
-    python update_manifold.py --budget full --summarize
-
-Compares the update rules with the normal coordinate of adapt_normal_bundle.py, on the same episodes, steps, splits,
-metric and readout. The tokenizer, its heads and the policy stay frozen. Four parts:
-
-    diagnose  which change do the support episodes of a condition ask for?
-    adapt     every update rule, fitted on support episodes and tested on other scenes
-    stream    conditions in sequence, without labels: detect, recall or adapt; then test on all of them
-    motion    does a model of the motion along the manifold notice what distances miss?
-"""
 import argparse
 import copy
 import json
@@ -60,15 +44,13 @@ def numpy(x):
 
 
 def changed(manifold, decoder):
-    """The same manifold object with another decoder. Codes keep their old meaning as starting points only."""
     out = copy.copy(manifold)
     out.decoder = decoder
     return out
 
 
-# Diagnosis
+# diagnosis
 def displaced(run, reference, manifold, episodes, every, solver):
-    """Euclidean displacements from the manifold of every `every`-th step, in temporal order."""
     v = hidden_states(run.extract, episodes, run.cfg["layer"])["full_rate"]
     rows = np.flatnonzero(v.step % every == 0)
     x = v.x[torch.as_tensor(rows)].to(run.device).double()
@@ -87,21 +69,17 @@ def nearest(reference, manifold, x, solver):
 
 
 def plant(data, decoder, kind, seed=0):
-    """Real familiar displacements plus a known change of the same mean square, so tau is about 2.
-
-    A control: which verdict does a change get whose cause is known, with this many scenes and codes of this dimension?
-    """
     g = torch.Generator().manual_seed(seed)
     draw = lambda *shape: torch.randn(*shape, generator=g, dtype=torch.float64).to(data.v)
     size, direction = data.v.pow(2).sum(1).mean().sqrt(), draw(data.v.shape[1], 1)
     normal = (direction - projector(tangent(decoder, data.z)) @ direction)[:, :, 0]
-    if kind == "bend":                                          # one slow wave over the codes, which have unit variance
+    if kind == "bend":
         w = draw(data.z.shape[1])
         amount = 2 ** 0.5 * torch.sin(data.z @ (w / w.norm()) + 3.14 * draw(1))
     elif kind == "offset per episode":
         _, episode = np.unique(data.scene, return_inverse=True)
         amount = draw(episode.max() + 1)[torch.as_tensor(episode.reshape(-1), device=data.v.device)]
-    else:                                                       # a factor that nothing here predicts
+    else:
         amount = draw(len(data.v))
     amount = amount / amount.pow(2).mean().sqrt()
     return data._replace(v=data.v + size * amount[:, None] * normal / normal.norm(dim=1, keepdim=True))
@@ -124,13 +102,7 @@ def diagnose_conditions(run, u, d, limits):
     return rows
 
 
-# Update rules for one condition
 def explain(run, sample, manifold, reference, lam, solver, bases=()):
-    """{name: {"coordinates", "distance", "heads"}} for the manifold itself ("") and for every (name, w, joint) of bases.
-
-    distance is the geodesic length that is left, heads the error of the frozen prediction heads when they read the
-    point of the surface instead of the state.
-    """
     out, n = {}, len(sample.rows)
 
     def put(name, at, coordinates, distance, q, through):
@@ -153,14 +125,12 @@ def explain(run, sample, manifold, reference, lam, solver, bases=()):
 
 
 def whole(sample, run, lam):
-    """All states of a sample as one batch: (states, their contexts, the metric)."""
     (at, y, F_c), = sample.batches(run, 10 ** 9)
     assert (at == np.arange(len(at))).all()
     return y, F_c, PullbackMetric(F_c, lam)
 
 
 def informed_metric(run, F_c, y, rows=64):
-    """G = I + lam^2 (Fisher information of the frozen predictions), with both terms equally large on average."""
     inner = Informed(F_c, run.heads)
     some = torch.as_tensor(np.random.default_rng(0).permutation(len(y))[:rows], device=y.device)
     average = float((PullbackMetric(inner.select(some), 1.0).jacobian(y[some]) ** 2).sum((1, 2)).mean() / y.shape[1])
@@ -183,12 +153,10 @@ def run_condition(run, u, condition, d, limits):
     manifold, lam = reference.manifold(d), run.lambdas["full_rate", "all"][r["lam"]]
     old, model = manifold.decoder, manifold.model
 
-    # 1. Where the support states are, and which displacement their footpoints predict
     y, F_c, metric = whole(sets["support"], run, lam)
     _, g = solve(run, manifold, reference, y, F_c, lam, solver)
     scene = sets["support"].scene
     def target(at):
-        """Pinned targets: the footpoint plus the mean displacement of its neighbours among these samples."""
         rows = torch.as_tensor(np.flatnonzero(at), device=y.device)
         data = Displaced((y - g.q)[rows], g.z[rows], scene[at], None)
         k = min(u["diagnosis"]["k"], len(np.unique(data.scene)) - 1)
@@ -203,7 +171,6 @@ def run_condition(run, u, condition, d, limits):
     held = {"anchors": codes[keep], "anchor_metric": anchor_metric.select(keep)} if len(keep) else {}
     info["anchored_share"] = len(keep) / len(codes)
 
-    # 2. All updates
     begin, seconds = time.time(), {}
     def clock(name, value):
         nonlocal begin
@@ -228,7 +195,6 @@ def run_condition(run, u, condition, d, limits):
         raise RuntimeError("a support geodesic did not converge; lower real.k or inspect the solver")
     bases = [(CURRENT, learn_basis(logs, r["k"])), (FIELD, clock(FIELD, fit_directions(old, g.z, g.log, scene, r["k"], u["directions"])))]
 
-    # 3. Every rule explains all samples
     found = {}
     for part_name, s in sets.items():
         base = explain(run, s, manifold, reference, lam, solver, bases)
@@ -249,7 +215,6 @@ def run_condition(run, u, condition, d, limits):
             z = torch.where(torch.as_tensor(which > 0)[:, None], options[1]["coordinates"], options[0]["coordinates"])
             found[part_name][name] = {"coordinates": torch.cat([z, torch.as_tensor(which)[:, None].double()], 1), "distance": mix("distance"), "heads": mix("heads")}
 
-    # 4. Measures, one value per scene
     def add(update_name, measure, part_name, values, seed=0):
         per = pd.Series(np.asarray(values)).groupby(sets[part_name].scene).mean()
         rows.extend({"condition": condition, "d": d, "update": update_name, "measure": measure, "test": part_name, "seed": seed, "scene": k, "value": v} for k, v in per.items())
@@ -289,7 +254,6 @@ def run_condition(run, u, condition, d, limits):
     return rows, geometry, {"condition": condition, "d": d, "log_vectors": len(logs), **info}
 
 
-# Conditions in sequence
 def run_stream(run, u, limits):
     c, reference = u["real"]["stream"], run.reference("full_rate", "all")
     manifold, stride = reference.manifold(c["d"]), c["stride"]
@@ -369,9 +333,7 @@ def run_stream(run, u, limits):
     return results, events, {"surfaces": [s.name for s in learner.surfaces], "motion_models": len(learner.motions), "minutes": round((time.time() - total) / 60, 1)}
 
 
-# Motion along the manifold as a detector
 def foretold(run, episodes, token):
-    """(steps,) error of the relation changes that the frozen heads predicted horizon steps ago, known only now."""
     a, h = episodes.arrays["relations"], run.cfg["adaptation"]["horizon"]
     episode = np.repeat(np.arange(len(episodes)), episodes.lengths)
     rows, out = pairs(episode, h), np.full(len(episode), np.nan)
@@ -387,7 +349,6 @@ def foretold(run, episodes, token):
 
 
 def settle(scores, starts, width):
-    """Mean over the last `width` steps of the same episode. Steps without a score yet take the first one that exists."""
     out = np.empty(len(scores))
     for s, e in zip(starts[:-1], starts[1:]):
         x = pd.Series(scores[s:e]).bfill().fillna(0.0)
@@ -427,7 +388,7 @@ def run_motion(run, u, limits):
     return pd.concat(rows)
 
 
-# One tokenizer
+# one tokenizer
 def evaluate(cfg, base, u, checkpoint, budget, out, device, parts):
     limits, run = u["real"]["budgets"][budget], Run(cfg, base, checkpoint, device)
     out.mkdir(parents=True, exist_ok=True)
@@ -461,13 +422,11 @@ def evaluate(cfg, base, u, checkpoint, budget, out, device, parts):
         "minutes": round((time.time() - begin) / 60, 1), **done}, indent=1))
 
 
-# Tables over tokenizers
 def bootstrap(values, draws):
     return np.percentile(values[draws].mean(1), [2.5, 97.5])
 
 
 def differences(table, keys, label, references, value="value"):
-    """Mean of every (label, measure) and its paired difference to reference rows, with intervals over scenes."""
     rows = []
     for key, g in table.groupby(keys, sort=False):
         wide = g.groupby([label, "scene"], sort=False)[value].mean().unstack("scene")
@@ -535,7 +494,6 @@ def summarize(cfg, base, out, current):
 
 
 def motion_tables(cfg, base, out, current):
-    """AUROC of the motion scores next to distances, and next to the geodesic of the current experiment if it was run."""
     t, extra = load_runs(out, "motion.csv.gz"), []
     for run in t.run.unique():
         path = current / run / "episodes.csv"
@@ -550,7 +508,6 @@ def motion_tables(cfg, base, out, current):
         cal = g[g.split == "cal"]["max"]
         t.loc[(t.run == run) & (t.method == method), "p"] = p_values(cal, g["max"]) if len(cal) else np.nan
     both = t[t.method.isin(["distance", "motion"])].pivot_table(index=["run", "condition", "split", "episode", "scene"], columns="method", values="p").dropna().reset_index()
-    # alarms by Bonferroni, ranking by the product of the p-values
     both["max"], both["window"], both["p"] = -np.log(both.distance) - np.log(both.motion), np.nan, np.minimum(1, 2 * np.minimum(both.distance, both.motion))
     t = pd.concat([t, both.assign(method="distance and motion")[list(t.columns)]])
     t = t[t.split == "test"]

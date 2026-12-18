@@ -1,5 +1,4 @@
-# For the memory-novelty experiment, on top of requirements.txt (MuJoCo must stay at 3.2.3 so that the recorded
-# demos replay exactly)
+# For the memory-novelty experiment, on top of requirements.txt (MuJoCo must stay at 3.2.3 so that the recorded demos replay exactly)
 pandas>=1.5
 PyYAML
 jupyter

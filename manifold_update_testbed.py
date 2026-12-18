@@ -1,17 +1,3 @@
-"""
-Synthetic tests of three ways to change a manifold: bend it, modulate it, or add a coordinate
-
-    python manifold_update_testbed.py                     # all parts, five seeds (under an hour on a laptop CPU)
-    python manifold_update_testbed.py --part roll --seeds 10
-    python manifold_update_testbed.py --summarize
-
-    roll      a Swiss-roll decoder whose world changes inside a box of codes: diagnosis and all update rules
-    growth    one new factor in 64 dimensions, whose direction turns along the manifold
-    stream    regimes in sequence in 64 dimensions, without labels, including one that only changes the motion
-
-The true surface is known here, so "meaning" can be measured: the distance between where a code decodes and where it
-should decode now. Everything is synthetic. The recorded episodes are the job of update_manifold.py.
-"""
 import argparse
 import math
 import time
@@ -41,7 +27,6 @@ LOW, HIGH = torch.tensor([-0.4, -0.6], dtype=double), torch.tensor([0.4, 0.6], d
 
 
 def roll(z):
-    """Codes in [-1, 1]^2 -> (points, outward unit normals). Neighbouring sheets are 0.63 apart, so the reach is 0.31."""
     t = 3 * math.pi + 1.5 * math.pi * z[:, 0]
     r = 0.1 * t
     n = torch.stack([0.1 * t.sin() + r * t.cos(), 0 * t, r * t.sin() - 0.1 * t.cos()], 1)
@@ -55,7 +40,6 @@ def bump(z, height):
 
 
 def fit_roll(cfg, seed):
-    """An autoencoder of the familiar roll with known codes, as if a pretrained model had them."""
     torch.manual_seed(seed)
     g = torch.Generator().manual_seed(seed)
     z = 2 * torch.rand(cfg["train"], 2, generator=g, dtype=double) - 1
@@ -150,19 +134,13 @@ def run_roll(cfg, seed):
     return {"diagnosis": diagnoses, "updates": rows}
 
 
-# A world in many dimensions
 class World:
-    """x(z) in R^dim with random low-frequency coordinates. Regimes bend it, add a factor, or change only the motion.
-
-    Codes move on a noisy ring. "reversed" runs the ring the other way: the same states, equally often, another order.
-    """
-
     def __init__(self, cfg, seed):
         g, dim = torch.Generator().manual_seed(seed), cfg["dim"]
         draw = lambda: (1.5 * torch.randn(dim, 2, generator=g, dtype=double), 2 * math.pi * torch.rand(dim, generator=g, dtype=double))
         self.dim, self.sigma, self.size, self.gain = dim, cfg["sigma"], cfg["size"], math.sqrt(2 / dim)
         self.surface, self.fields = draw(), [draw(), draw()]
-        self.noise = self.sigma * math.sqrt(dim - 2)        # RMS distance of a familiar state to the true surface
+        self.noise = self.sigma * math.sqrt(dim - 2)
 
     def normal(self, z, which):
         (w, p), (wf, pf) = self.surface, self.fields[which]
@@ -200,7 +178,6 @@ def fit_world(cfg, seed):
 
 
 def run_growth(cfg, seed):
-    """One new factor: how much of it do different new coordinates catch on other episodes? 1 is the noise floor."""
     world, m, _ = fit_world(cfg, seed)
     foot = lambda x: nearest_fit(m.decoder, x, m.encode(x)[:, None], m.zero)
     (_, x, e), (_, x_test, _) = (world.episodes("factor", n, 10 * seed + i) for i, n in ((3, 12), (4, 20)))
@@ -221,7 +198,6 @@ def run_growth(cfg, seed):
 
 
 def run_stream(cfg, seed):
-    """The learner without labels, against fixed rules that are told where every regime begins."""
     world, m, motion = fit_world(cfg, seed)
     model, blocks = m.model, cfg["testbed"]["blocks"]
     _, x, e = world.episodes("familiar", 60, 10 * seed + 3)
@@ -253,7 +229,6 @@ def run_stream(cfg, seed):
     for regime in regimes:
         z, x, e = world.episodes(regime, 20, 10 * seed + 9)
         truth = None if regime == "factor" else world.clean(z, regime)
-        # codes of the true surface are known up to the autoencoder's own coordinates: follow the familiar footpoint of z
         codes = foot(base.decoder, world.clean(z, "familiar")).z
 
         def add(name, squared, found, decoded):
@@ -279,7 +254,6 @@ PARTS = {"roll": run_roll, "growth": run_growth, "stream": run_stream}
 
 
 def summarize(out):
-    """Means over seeds, with the standard deviation between seeds in brackets."""
     show = lambda v, digits: "" if v.isna().all() else f"{v.mean():.{digits}f}" + (f" ({v.std():.{digits}f})" if len(v) > 1 else "")
 
     def table(name, keys, columns, digits):

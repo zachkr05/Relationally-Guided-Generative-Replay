@@ -1,9 +1,3 @@
-"""A latent transition model: how surprising is the way a sequence moves along the manifold?
-
-Distances to the manifold are blind to behavior that keeps its shape and changes its meaning. This model sees the
-codes of two steps instead: z_{t+lag} - z_t given z_t, a Gaussian whose mean and variances come from a small network
-fitted to familiar training episodes. Its score at step t + lag uses no later step.
-"""
 from __future__ import annotations
 
 import copy
@@ -15,7 +9,6 @@ import torch.nn as nn
 
 
 def pairs(episode, lag):
-    """Rows t for which t + lag belongs to the same episode. Steps of an episode are stored back to back."""
     episode = np.asarray(episode)
     rows = np.arange(len(episode) - lag)
     return rows[episode[rows] == episode[rows + lag]]
@@ -37,8 +30,6 @@ class Transitions:
 
     @torch.no_grad()
     def surprise(self, z, episode):
-        """(n,) negative log-likelihood per coordinate, without its constant. The first lag steps of an episode take the
-        value of the first step that has one, or zero if the episode is too short."""
         rows, out = pairs(episode, self.lag), np.full(len(z), np.nan)
         out[rows + self.lag] = self._loss(*self._scaled(z, torch.as_tensor(rows, device=z.device))).cpu().numpy()
         for e in np.unique(episode):
@@ -49,7 +40,6 @@ class Transitions:
 
 
 def fit_transitions(z, episode, val, val_episode, cfg, seed=0):
-    """z (n, d) codes of familiar training episodes; val picks the stopping step."""
     torch.manual_seed(seed)
     generator, d, device, lag = torch.Generator().manual_seed(seed), z.shape[1], z.device, cfg["lag"]
     rows, val_rows = (torch.as_tensor(pairs(e, lag), device=device) for e in (episode, val_episode))

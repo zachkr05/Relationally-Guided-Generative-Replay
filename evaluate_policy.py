@@ -1,5 +1,3 @@
-# script for evaluating the policy (or the scripted expert) on scenarios (base + novel) using the reserved evaluation seeds
-
 # failed episodes are labelled:
 #    never_grasped: the cube was never held between both fingers
 #    held_at_end: still holding the cube when time ran out

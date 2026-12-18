@@ -1,16 +1,3 @@
-"""Changing the familiar manifold for new data: new decoder weights or a modulation, with free or pinned codes.
-
-A step of the parameters moves the surface with a velocity W(z) = W_normal + W_tangent. Only the normal part changes
-the distance of a point to the surface (shape_derivative); the tangential part changes which code decodes to which
-point, and no distance ever sees it. So there are two objectives:
-
-    free     sum_i min_z |D'(z) - x_i|^2                  the distance itself; codes may slide
-    pinned   sum_i |D'(z_i) - (q_i + s_i)|^2              every point stays at the code z_i it had on the old surface
-
-with s_i the displacement expected at that code. Both can hold anchor codes in place and penalize bending. Distances
-are measured after `lift`, i.e. in the metric of the experiment; without lift they are Euclidean. Decoders map
-(n, points, d) to (n, points, dim), as in solver.py.
-"""
 from __future__ import annotations
 
 import copy
@@ -24,7 +11,6 @@ from geodesics.solver import orthonormal, solve_gram, tangent
 
 # Two families of changed decoders. Both start at the familiar decoder.
 class Reweighted:
-    """The familiar decoder with other weights."""
 
     def __init__(self, model, parameters):
         self.model, self.parameters = model, parameters
@@ -43,10 +29,6 @@ class Reweighted:
 
 
 class Modulated:
-    """The frozen familiar decoder with a scale and a shift on every hidden unit: the context vector c, (rows, 4 hidden).
-
-    c = 0 is the familiar decoder itself, exactly. One row of c serves all queries, or every query has its own row.
-    """
 
     def __init__(self, model, parameters):
         self.model, self.parameters = model, parameters
@@ -71,16 +53,10 @@ FAMILIES = {"weights": Reweighted, "modulation": Modulated}
 
 # What changes in a surface
 def projector(jacobian):
-    """(n, dim, dim) Euclidean projectors onto the column spaces of (n, dim, d)."""
     return jacobian @ solve_gram(jacobian.transpose(1, 2) @ jacobian, jacobian.transpose(1, 2))[0]
 
 
 def shell_energy(old, new):
-    """Stretching plus bending between two surfaces, given their Jacobians (n, dim, d) at the same codes.
-
-    Stretching compares the induced metrics, relative to the old one. Bending is the squared change of the tangent
-    plane: |P' - P|^2 / 2 is |n' - n|^2 for a small tilt in codimension 1 and needs no unit normal in higher ones.
-    """
     metric, changed, mixed = old.transpose(1, 2) @ old, new.transpose(1, 2) @ new, old.transpose(1, 2) @ new
     relative = torch.linalg.solve(metric, changed - metric)
     overlap = torch.linalg.solve(metric, mixed) @ torch.linalg.solve(changed, mixed.transpose(1, 2))
@@ -88,23 +64,17 @@ def shell_energy(old, new):
 
 
 def tilt(old, new):
-    """Largest angle in degrees between the tangent planes of two surfaces at the same codes."""
     a, b = (orthonormal(j) for j in (old, new))
     return torch.rad2deg(torch.linalg.svdvals(a.transpose(1, 2) @ b)[:, -1].clamp(max=1).arccos())
 
 
 def split_change(decoder, changed, z):
-    """(normal, tangential) parts of D'(z) - D(z) with respect to the old surface, both (n, dim)."""
     moved = (changed(z[:, None]) - decoder(z[:, None]))[:, 0]
     along = (projector(tangent(decoder, z)) @ moved[:, :, None])[:, :, 0]
     return moved - along, along
 
 
 def shape_derivative(metric, q, log, velocity):
-    """Rate of 1/2 d_G^2 when the surface moves with this velocity (n, dim) at the starting points q: -<v, W>_G.
-
-    log is normal to the surface, so the tangential part of the velocity contributes nothing.
-    """
     return -(metric.times(q, log[:, :, None])[:, :, 0] * velocity).sum(1)
 
 
@@ -114,7 +84,6 @@ def _same(points):
 
 
 def reproject(decoder, z, goal, lift=_same):
-    """One damped Gauss-Newton step of every code towards the closest point of the surface."""
     both = lambda codes: lift(decoder(codes))
     jacobian = tangent(both, z)
     gram = jacobian.transpose(1, 2) @ jacobian
@@ -123,12 +92,6 @@ def reproject(decoder, z, goal, lift=_same):
 
 
 def update(model, family, z, target, cfg, anchors=None, free=False, metric=None, anchor_metric=None, seed=0):
-    """A changed decoder for the points target (n, dim), which had the codes z (n, d) on the familiar surface.
-
-    anchors (a, d): codes whose decoding should not change. cfg: steps, lr (one per family), batch, anchor, shell, every.
-    With free=True the codes follow the closest point of the moving surface, every `every` steps. metric and
-    anchor_metric (PullbackMetric) have one row for every target and for every anchor.
-    """
     build, generator = FAMILIES[family], torch.Generator().manual_seed(seed)
     old, parameters = Reweighted(model, Reweighted.start(model)), [p.requires_grad_() for p in build.start(model)]
     optimizer = torch.optim.Adam(parameters, lr=cfg["lr"][family])
@@ -162,11 +125,6 @@ def update(model, family, z, target, cfg, anchors=None, free=False, metric=None,
 
 
 def retrain(model, x, replay, cfg, joint):
-    """The usual way to update an autoencoder: more training steps on new states x and replayed old ones.
-
-    With joint=False the encoder stays frozen. Every state then keeps the code the old encoder gives it, which makes
-    this the pinned objective with the encoder in place of the footpoint. joint=True trains both, so codes are free.
-    """
     model = copy.deepcopy(model).requires_grad_(True)
     optimizer = torch.optim.Adam(model.parameters() if joint else model.decoder.parameters(), lr=cfg["lr"]["weights"])
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, cfg["steps"])
@@ -181,13 +139,6 @@ def retrain(model, x, replay, cfg, joint):
 
 
 def linear_step(model, family, z, displacement, cfg, anchors=None, metric=None, anchor_metric=None):
-    """The same pinned problem for the decoder linearized in its parameters, solved once.
-
-    Minimizes |J delta - s|^2 + anchor_weight |J_A delta|^2 + damping |delta|^2 with conjugate gradients. For a large
-    anchor weight and a small damping that is delta = P_A J^T (J P_A J^T)^-1 s, with P_A the projection onto the null
-    space of the anchors' Jacobian. For the modulation without anchors it is the closed form
-    (sum N^T G N)^-1 sum N^T G s. Returns (decoder, what is left of s at every point).
-    """
     build, lift, lift_anchors = FAMILIES[family], *(m.lift if m else _same for m in (metric, anchor_metric))
     start = build.start(model)
 

@@ -1,4 +1,3 @@
-"""Tables over all evaluated tokenizers, from the per-episode scores. Intervals resample whole scenes, twins included."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -15,13 +14,11 @@ DRAWS = 500
 
 
 def load_runs(out, name):
-    """One csv of every finished run below out, with a column for the run."""
     folders = sorted(p.parent for p in Path(out).glob("*/run.json"))
     return pd.concat([pd.read_csv(f / name).assign(run=f.name) for f in folders if (f / name).exists()], ignore_index=True)
 
 
 def step_scores(out, run):
-    """{(states, setting): (step of every row, {method: score of every row}, one line per episode with start and stop)}"""
     index, stored = pd.read_csv(Path(out) / run / "steps_index.csv.gz"), {}
     with np.load(Path(out) / run / "steps.npz") as z:
         for name in z.files:
@@ -31,7 +28,6 @@ def step_scores(out, run):
 
 
 def add_window(episodes, out, window):
-    """A column with the highest score of the first `window` steps, where long episodes get no extra chances."""
     rows = []
     for run in episodes.run.unique():
         for (states, setting), (step, scores, at) in step_scores(out, run).items():
@@ -44,7 +40,6 @@ def add_window(episodes, out, window):
 
 
 def groups(cfg, base, conditions):
-    """{comparison: (novel conditions, conditions they are compared with)}"""
     kind = lambda letter: [c for c in conditions if c not in cfg["hard"] and base["conditions"][c]["category"] == letter]
     hard = [c for c in cfg["hard"] if c in conditions]
     b, c = kind("B"), kind("C")
@@ -54,7 +49,6 @@ def groups(cfg, base, conditions):
 
 
 class Scores:
-    """Per-episode scores of one (states, setting, method), as (runs, episodes) arrays in a fixed episode order."""
 
     def __init__(self, g):
         g = g[g.split == "test"].sort_values(["run", "condition", "episode"])
@@ -72,7 +66,6 @@ class Scores:
 
 
 def compare(cfg, base, episodes):
-    """comparison.csv and differences.csv"""
     scores = {k: Scores(g) for k, g in episodes.groupby(KEY, sort=False)}
     table, difference = [], []
     everything = groups(cfg, base, list(dict.fromkeys(episodes[episodes.split == "test"].condition)))
@@ -103,12 +96,6 @@ def compare(cfg, base, episodes):
 
 
 def same_length_peaks(out, pairs):
-    """Peak scores of each varied episode and of its twin over the steps that both of them have.
-
-    Varied episodes are often longer, and a longer episode has more steps to reach a high score in.
-    pairs: one row per (run, condition, episode, twin condition, episode_twin, shared). Returns {(states, setting,
-    method): (varied peaks, twin peaks)} in the order of pairs.
-    """
     found = {}
     for run, rows in pairs.groupby("run", sort=False):
         for (states, setting), (step, scores, at) in step_scores(out, run).items():
@@ -125,7 +112,6 @@ def same_length_peaks(out, pairs):
 
 
 def paired(cfg, base, episodes, out):
-    """Episodes that start exactly like their twin and differ only from some step on: does the score rise?"""
     event = {c: ("wrong_object_twin" if c == "wrong_object" else "familiar") for c, v in base["conditions"].items() if v.get("event")}
     event.update({c: v["twin"] for c, v in cfg["hard"].items()})
     test, rows = episodes[episodes.split == "test"], []
@@ -163,7 +149,6 @@ def paired(cfg, base, episodes, out):
 
 
 def _weighted_correlation(x, y, w):
-    """Correlation of x and y under every weight vector, w (draws, n)."""
     total = w.sum(1)
     mean = lambda v: w @ v / total
     cov = lambda a, b: mean(a * b) - mean(a) * mean(b)
@@ -171,11 +156,6 @@ def _weighted_correlation(x, y, w):
 
 
 def beyond_nearest_neighbour(episodes, errors):
-    """Rank correlation of the mean score with the prediction heads' error, before and after removing 1-NN distance.
-
-    "all" pools every test episode. "within condition" first removes each condition's mean rank, so a score cannot
-    succeed just by telling the conditions apart.
-    """
     test = episodes[episodes.split == "test"].merge(errors, on=["run", "condition", "split", "episode"])
     rank = lambda v: v.rank().to_numpy(dtype=float)
     rows = []
@@ -210,7 +190,6 @@ def beyond_nearest_neighbour(episodes, errors):
 
 
 def headline(comparison, states="full_rate", setting="declared"):
-    """The comparison table: one row per method."""
     c = comparison[((comparison.states == states) & (comparison.setting == setting)) | (comparison.states == "-")]
     order = list(dict.fromkeys(c.method))
     order = [m for m in order if m not in ("rule", "elapsed")] + ["rule", "elapsed"]
@@ -229,7 +208,6 @@ def headline(comparison, states="full_rate", setting="declared"):
 
 
 def summarize(cfg, base, out):
-    """Writes every summary table next to the run folders."""
     out = Path(out)
     episodes = load_runs(out, "episodes.csv")
     if episodes.groupby("run").size().nunique() > 1:

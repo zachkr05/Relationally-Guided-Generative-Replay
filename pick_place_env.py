@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import time
-from dataclasses import asdict, dataclass, field
 from schemas import ObjSpec, Scenario
 
 import numpy as np

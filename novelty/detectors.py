@@ -1,4 +1,3 @@
-"""Runs every detector of one representation space on the same queries, bank and neighbours."""
 from __future__ import annotations
 
 from collections import namedtuple
@@ -36,7 +35,6 @@ class SpaceDetectors:
         self.bank, self.globals = bank, GlobalStatistics(bank.x)
 
     def scores(self, queries, configs, chunk=512):
-        """({config: (n,) score per query}, {config: share of queries whose neighbourhood has a lower rank})"""
         out, short = {c: [] for c in configs}, {c: 0 for c in configs}
         most = max([c.k or 1 for c in configs])
         for q in queries.split(chunk):
@@ -68,7 +66,6 @@ class SpaceDetectors:
         return {c: torch.cat(v).cpu().numpy() for c, v in out.items()}, {c: n / len(queries) for c, n in short.items()}
 
     def decompose(self, queries, config):
-        """(tangential vectors, normal vectors, indices of the k neighbours) for a tangent configuration."""
         queries = queries.to(self.bank.x.device)
         index = self.bank.search(queries, config.k)[1]
         along, across = LocalTangent(queries, self.bank.x[index]).components(config.setting)

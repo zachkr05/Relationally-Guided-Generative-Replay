@@ -1,9 +1,3 @@
-"""Evaluation conditions of the memory-novelty experiment, and how to record an episode of each (needs MuJoCo).
-
-Every episode is a MuJoCo rollout recorded with data_generator.collect_episode. A varied episode reuses the
-scene and the strategy of a familiar episode (its twin) and changes one factor, so the pair differs only in
-that factor and in what physically follows from it.
-"""
 from __future__ import annotations
 
 import contextlib
@@ -31,7 +25,6 @@ SLOW = (0.35, 0.50)     # speeds of the slow condition; the expert normally uses
 
 # Environment with a chosen layout
 class FixedSceneEnv(PickPlaceEnv):
-    """PickPlaceEnv that resets to a given layout instead of sampling one."""
 
     def __init__(self, scenario, layout):
         super().__init__(scenario, max_steps=MAX_STEPS)
@@ -55,14 +48,11 @@ class FixedSceneEnv(PickPlaceEnv):
 
 # Experts that change one thing about an otherwise nominal execution
 class WrongObjectExpert(StochasticExpert):
-    """Does the whole task with the distractor instead of the target."""
-
     def act(self, obs):
         return super().act({**obs, "target_pos": self.env.obj_pos(self.env.sc.distractors[0].name)})
 
 
 class SlipExpert(StochasticExpert):
-    """The object slides out of the closed fingers part-way through the carry; the expert carries on."""
     slip_at = 0.5           # fraction of the carry
     slipped = False
 
@@ -82,8 +72,6 @@ class SlipExpert(StochasticExpert):
 
 
 class DragExpert(StochasticExpert):
-    """Skips the lift, so the object slides along the table to the goal, held or pushed by the fingers."""
-
     def _advance(self, obs):
         if self.phase == "close":
             self._enter("carry")
@@ -92,7 +80,6 @@ class DragExpert(StochasticExpert):
 
 
 class PutBackExpert(StochasticExpert):
-    """Lifts the object, puts it back down, then does the whole task: familiar events in a new order."""
     returned = False
 
     def _waypoint(self, obs):
@@ -114,7 +101,6 @@ class PutBackExpert(StochasticExpert):
 
 
 class ReplayExpert:
-    """Feeds recorded actions back to the simulator."""
     failed, phase_name = False, "replay"
 
     def __init__(self, actions):
@@ -142,13 +128,11 @@ def _away(p, others, min_dist=0.08):
 
 
 def base_scene(split, i):
-    """Scene i of a split: a base scenario with a layout drawn exactly as PickPlaceEnv draws it."""
     sc = SCENARIOS[BASE[i % 3]]
     return sc, pick_place_env._sample_layout(sc, np.random.default_rng([SPLITS[split], i, 0]))
 
 
 def _outside(rng, region, others, directions, reach=(0.03, 0.10)):
-    """A point beyond one side of a region, 3 to 10 cm outside it."""
     while True:
         p, d = _draw(rng, region), directions[rng.integers(len(directions))]
         axis = 0 if d[0] else 1
@@ -192,7 +176,6 @@ def _very_ood(sc, layout, rng):
 
 
 def _stacked(sc, layout, rng):
-    """The target starts on top of the distractor, at the spot where its twin starts on the table."""
     spot = layout["target"]
 
     def setup(env):
@@ -210,7 +193,6 @@ def _goal_occupied(sc, layout, rng):
 
 
 def wrong_object_layout(layout, rng):
-    """Moves the distractor into the target's usual region, so picking it up is not also a new location."""
     while True:
         p = _draw(rng, OBJ_REGION)
         if _away(p, [layout["goal"], layout["target"]]):
@@ -240,7 +222,6 @@ SCENE_KINDS = {"any": (0, 1, 2), "red": (0,), "plain": (0, 1), "distractor": (2,
 
 
 def scene_indices(condition, n):
-    """The first n scenes of a split that a condition can use."""
     kinds, out, i = SCENE_KINDS[CONDITIONS[condition][0]], [], 0
     while len(out) < n:
         if i % 3 in kinds:
@@ -251,7 +232,6 @@ def scene_indices(condition, n):
 
 # Recording
 def _pack(arrays, meta, condition):
-    """data_generator arrays -> what novelty.episodes stores, plus where the condition's factor is present."""
     rel = arrays["edges"][..., EDGE_RELATIONS].astype(np.uint8)
     mask = arrays["node_mask"][0]
     if not np.array_equal(rebuild_edges(arrays["nodes"], rel, arrays["node_mask"]), arrays["edges"]):
@@ -266,10 +246,7 @@ def _pack(arrays, meta, condition):
 
 
 def find_factor(condition, arrays, phases):
-    """(T,) bool: at which steps the condition's defining factor is present or has already happened; first such step.
 
-    Read from simulator state. Used for probe labels and detection latency only, never as a tokenizer input.
-    """
     T = len(arrays["state"])
     contact = arrays["contacts"].reshape(T, MAX_NODES, CONTACTS_PER_NODE) > 0
     closed, finger = arrays["state"][:, 4] > 0.5, arrays["state"][:, 3]
@@ -302,7 +279,6 @@ def find_factor(condition, arrays, phases):
 
 
 def record(scenario, layout, key, condition, mode="nominal", retry=False, expert=StochasticExpert, setup=None, adjust=None):
-    """One rollout. key seeds the strategy and, separately, the action noise, so twins share both."""
     env = FixedSceneEnv(scenario, layout)
     obs = env.reset()
     if setup is not None:
@@ -318,7 +294,6 @@ def record(scenario, layout, key, condition, mode="nominal", retry=False, expert
 
 
 def record_condition(condition, split, i, strategy=None):
-    """Episode of a condition on scene i of a split. strategy overrides the strategy seed (for re-runs)."""
     sc, layout = base_scene(split, i)
     key = [SPLITS[split], i] if strategy is None else [SPLITS[split], i, strategy]
     changes = CONDITIONS[condition][1](sc, layout, np.random.default_rng([SPLITS[split], i, 3]))
@@ -331,7 +306,6 @@ def record_condition(condition, split, i, strategy=None):
 # Existing demos
 @contextlib.contextmanager
 def original_gripper_floor(enabled):
-    """The demos of the first dataset were recorded when the gripper could go 1.2 cm lower (commit e116529)."""
     current = pick_place_env.FINGERTIP_DROP
     if enabled:
         pick_place_env.FINGERTIP_DROP = 0.003
@@ -349,10 +323,6 @@ def demo_layout(graph):
 
 
 def replay_demo(npz, condition, original_floor):
-    """Re-runs a recorded demo to recover the per-step graph and contacts that the demo files do not contain.
-
-    Returns None for the arrays if the replay does not reproduce the recording.
-    """
     with open(npz[:-4] + "_graph.json") as f:
         sc, layout = demo_layout(json.load(f))
     demo = np.load(npz)

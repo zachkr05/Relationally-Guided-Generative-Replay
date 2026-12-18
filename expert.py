@@ -182,7 +182,7 @@ class StochasticExpert:
         
         if p == "open":
             return self.anchor, 0.
-        return self.anchor + [0., 0., 0.12], 0. # retreat
+        return self.anchor + [0., 0., 0.12], 0. 
 
     def _phase_done(self, obs, err):
         q = float(np.asarray(obs["finger_qpos"]).item())

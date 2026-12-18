@@ -1,5 +1,3 @@
-# state-only behaviour cloning for pick-and-place
-
 # policy input:
 #    gripper state (4)  = grip xyz, finger opening
 #    target start xyz (3), goal xyz (3)

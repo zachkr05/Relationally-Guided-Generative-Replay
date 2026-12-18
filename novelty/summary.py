@@ -1,13 +1,3 @@
-"""Turns the saved episode scores into metrics: per checkpoint, then across seeds with scene-level intervals.
-
-Files written to the results folder:
-    metrics.csv       one row per checkpoint, representation, method, episode statistic and comparison
-    summary.csv       the same, mean and SD over seeds, with bootstrap intervals over scenes
-    differences.csv   proposed score minus each alternative, AUROC, with paired bootstrap intervals
-    latency.csv       steps from the start of an event to the first alarm
-    information.csv   rank correlation of novelty scores with the tokenizer's own decoding error
-    counts.json       sample sizes, and comparisons with too few episodes to support a conclusion
-"""
 from __future__ import annotations
 
 import json
@@ -30,7 +20,6 @@ def _conditions(cfg, letters):
 
 
 def comparisons(cfg):
-    """{name: (novel conditions, familiar conditions, calibration set, objective whose settings are used)}"""
     out = {}
     for c, v in cfg["conditions"].items():
         if c != "familiar":
@@ -47,8 +36,6 @@ def comparisons(cfg):
 
 
 class Scored:
-    """Scores of one checkpoint, looked up by (objective, space, method)."""
-
     def __init__(self, folder):
         self.scores = pd.read_csv(folder / "scores.csv.gz")
         self.scores["scene"] = self.scores["scene"].astype(str)
@@ -63,7 +50,6 @@ class Scored:
         self.cache = {}
 
     def get(self, objective, space, method):
-        """{(condition, split): DataFrame} with a p-value column for every statistic and for the combined test."""
         key = self.config.get((objective, space, method))
         if key is None:
             return None
@@ -74,7 +60,6 @@ class Scored:
 
 
 def _evidence(found, names, cal, statistic):
-    """(values to rank, p-values, scenes) of the test episodes of some conditions."""
     g = pd.concat([found[n, "test"] for n in names])
     c = found[cal, "cal"]
     p = {s: p_values(c[s], g[s]) for s in (("initial", "max") if statistic == "combined" else (statistic,))}
@@ -85,11 +70,6 @@ def _evidence(found, names, cal, statistic):
 
 
 def detection(cfg, runs):
-    """(metrics of every checkpoint, summary over seeds, proposed score minus each alternative)
-
-    Works through one comparison at a time and only keeps the sum of the win matrices over seeds, because with
-    hundreds of episodes on both sides the matrices of all comparisons together would take many gigabytes.
-    """
     alpha, n_boot = cfg["calibration"]["alpha"], cfg["evaluation"]["bootstrap"]
     rows, limits, gaps = [], {}, []
     for comparison, (novel, familiar, cal, objective) in comparisons(cfg).items():
@@ -146,7 +126,6 @@ def detection(cfg, runs):
 
 
 def latency(cfg, runs, folders):
-    """Alarms of the combined detector, read step by step: at the first step, or when a step's score is extreme."""
     half = cfg["calibration"]["alpha"] / 2                  # each of the two tests gets half of alpha
     rows = []
     for name, (trained, seed, scored) in runs.items():
@@ -186,7 +165,6 @@ def latency(cfg, runs, folders):
 
 
 def information(cfg, runs, folders):
-    """Does a higher novelty score go with worse decoding by the tokenizer's own heads? Spearman, over test episodes."""
     use = _conditions(cfg, ["A", "B", "C", "swapped", "very_ood"])
     use = [c for c in use if c != "familiar_demos"]
     n_boot, rows, boots = cfg["evaluation"]["bootstrap"], [], {}
@@ -229,7 +207,6 @@ def information(cfg, runs, folders):
 
 
 def headline(cfg, summary, trained=True):
-    """Share of episodes each method flags at 5% allowed false alarms, and how well it separates C from A and B."""
     s = summary[(summary.trained == trained) & (summary.space == SELECTED) & (summary.statistic == "combined")]
     flagged, scores = s.pivot(index="method", columns="comparison", values="tpr"), s.pivot(index="method", columns="comparison", values="auroc")
     false_alarms = s[s.comparison == "B"].set_index("method").fpr

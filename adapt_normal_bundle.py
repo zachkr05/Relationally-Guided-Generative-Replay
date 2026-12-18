@@ -1,23 +1,3 @@
-"""
-Does one new coordinate normal to the familiar manifold help to predict what happens next in a new situation?
-
-    python adapt_normal_bundle.py --budget small
-    python adapt_normal_bundle.py --budget full
-    python adapt_normal_bundle.py --budget full --summarize
-
-A separate experiment, run after evaluate_normal_geodesics.py has shown that the solver works. The tokenizer, its
-heads and the familiar manifold stay frozen. For each new condition:
-
-    1. estimate new directions W from the log vectors of its support episodes, and of nothing else
-    2. give every state a code: z alone, or z and eta on the normal extension D_plus(z, eta, c) = D(z) + B(z, c) eta,
-       with z kept from the familiar fit ("fixed") or fitted again together with eta ("joint")
-    3. train the same small readout on familiar training and support episodes to predict contacts and relation
-       changes 10 steps ahead, and test it on other scenes: the new condition, and familiar episodes
-
-eta is inferred from the state at step t, which depends on steps up to t only. Alternatives with the same number of
-coordinates: random directions, the learned directions without projection, and an autoencoder refitted with the
-support states. Diffusion replay and policy fine-tuning are not part of this.
-"""
 import argparse
 import json
 import time
@@ -40,6 +20,7 @@ from novelty.episodes import FIRST_DISTRACTOR, TARGET, collate, rebuild_edges
 from novelty.representation_probes import features
 
 SPACES = ("input", "graph", "fusion", "layer1", "layer2", "layer3", "full_memory", "memory")
+
 SPACE_LABELS = {"input": "Raw features of the step", "graph": "Graph encoder", "fusion": "Input projection",
                 "layer1": "Block 1", "layer2": "Block 2", "layer3": "Block 3", "full_memory": "Frozen token (every step)",
                 "memory": "Latest stored token", "z": "Familiar coordinates z", "z+eta": "Expanded coordinates (z, eta)",
@@ -47,8 +28,6 @@ SPACE_LABELS = {"input": "Raw features of the step", "graph": "Graph encoder", "
 
 
 class Sample:
-    """Some steps of a set of episodes, with their states and labels."""
-
     def __init__(self, run, episodes, per_episode, horizon, only_factor=False):
         self.episodes = episodes
         self.episode, self.step = choose_steps(episodes, per_episode, horizon, only_factor)
@@ -62,7 +41,6 @@ class Sample:
         return query_batches("full_rate", self.states, self.rows, run.blocks, run.heads, size)
 
     def head_losses(self, run, at, token):
-        """Error of the frozen heads, reading one reconstructed token per sample: relation changes until t + horizon."""
         e, t, a = self.episode[at], self.step[at], self.episodes.arrays
         now = self.episodes.starts[e] + t
         nodes = a["relations"].shape[1]
@@ -76,7 +54,6 @@ class Sample:
 
 
 def solve(run, manifold, reference, y, F_c, lam, solver):
-    """Familiar coordinates of a batch of states: the geodesic from M, and its log vector."""
     metric = PullbackMetric(F_c, lam)
     _, index = reference.neighbours(y, 1)
     codes = torch.cat([manifold.encode(y)[:, None], manifold.codes[index[:, :1]]], 1) if len(manifold.codes) == len(reference.bank) \
@@ -92,7 +69,6 @@ def support_logs(run, manifold, reference, sample, lam, solver):
 
 
 def variants(logs, cfg, dim, k, like):
-    """{name: (W, project)}. Every W has k columns."""
     out = {"normal, centered SVD": (learn_basis(logs, k, True), True), "normal, uncentered SVD": (learn_basis(logs, k, False), True),
            "unprojected SVD": (learn_basis(logs, k, True), False)}
     for n in range(cfg["random_bases"]):
@@ -101,7 +77,6 @@ def variants(logs, cfg, dim, k, like):
 
 
 def codes_of(run, sample, manifold, reference, refitted, bases, lam, solver):
-    """Features of one sample for every variant, the frozen heads' error through them, and geometric checks."""
     d, n = manifold.d, len(sample.rows)
     out, heads, checks = {}, {}, []
 
@@ -125,7 +100,7 @@ def codes_of(run, sample, manifold, reference, refitted, bases, lam, solver):
             put(out, (name, "joint"), at, joint.z)
             put(heads, (name, "joint"), at, through(joint.q))
             if project:
-                moved = metric.times(frame.q, frame.basis)          # G B again from the transformer, not from the frame
+                moved = metric.times(frame.q, frame.basis)
                 gram = frame.basis.transpose(1, 2) @ moved
                 unit = gram - torch.diag_embed((~frame.collapsed).to(gram))
                 full = torch.cat([frame.jacobian, frame.basis], 2)
@@ -206,7 +181,7 @@ def run_condition(run, condition, limits):
     before = np.r_[np.full(n_train, 1.0 / n_train), np.zeros(n_support)]
     evaluate("coordinates", "none", "fixed", inputs["coordinates", "none", "fixed"], before, "training only")
 
-    for part in ("new", "familiar"):                        # nothing is trained here: the frozen heads read D(z) or D_plus
+    for part in ("new", "familiar"):
         for (name, inference), loss in heads[part].items():
             rows.append({"condition": condition, "kind": "frozen heads", "name": name, "inference": inference, "readout": "none",
                          "test": part, "seed": 0, "loss": loss.mean(), "samples": len(loss)})
@@ -217,11 +192,6 @@ def run_condition(run, condition, limits):
 
 
 def order_probe(run, limits):
-    """Can the order of events be read from one state at the end, when both orders have led to the same situation?
-
-    hover_put_back and put_back_hover contain the same moves. The probe is trained on support pairs and reads the steps
-    in which the object is finally lowered onto the goal and released.
-    """
     a, pair, data = run.cfg["adaptation"], ("hover_put_back", "put_back_hover"), {}
     for split, n in (("support", limits["support"]), ("test", limits["test"])):
         sets = [first_episodes(load_condition(run.cfg, run.base, c, split), n) for c in pair]
@@ -254,11 +224,6 @@ def order_probe(run, limits):
 
 
 def blind_spots(run, episodes_per_row=10):
-    """How far the block-3 state and the token move when something about the world or the record is changed.
-
-    Distances are divided by the median distance of a familiar validation state to its nearest training state. Zero
-    means that two different inputs give the same representation, so no distance or new coordinate can tell them apart.
-    """
     spaces, rows = ("layer3", "full_memory"), []
     bank, val = run.extract(run.train, spaces=spaces), run.extract(run.val.subset(range(20)), spaces=spaces)
     usual = {s: float(torch.cdist(val[s].x[::5], bank[s].x).min(1).values.median()) for s in spaces}
@@ -292,7 +257,7 @@ def blind_spots(run, episodes_per_row=10):
         ep["nodes"][~ep["node_mask"]] = 5.0
 
     def recolor(ep):
-        ep["nodes"][:, TARGET, 5:12] = np.eye(7)[3]         # yellow, a color that no training episode contains
+        ep["nodes"][:, TARGET, 5:12] = np.eye(7)[3]
 
     cases = [("outcome reward written into the record", plain, lambda ep: ep["reward"].fill(1.0)),
              ("numbers in the unused object slots", plain, fill_unused),
@@ -339,7 +304,6 @@ def evaluate(cfg, base, checkpoint, budget, out, device):
 
 
 def overview(table, condition, kind):
-    """Loss on new and familiar test scenes side by side, with paired differences (negative is better) and intervals."""
     t = table[(table.condition == condition) & (table.kind == kind)]
     against = {"coordinates": ("no_expansion", "random", "unprojected", "refitted_autoencoder"), "frozen heads": ("no_expansion", "random"),
                "representation": ("frozen_token",)}[kind]
@@ -359,13 +323,12 @@ def overview(table, condition, kind):
 
 
 def summarize(out):
-    """adaptation_table.csv: mean loss of every variant and its difference to two references, with scene intervals."""
     per_scene, results = load_runs(out, "adaptation_scenes.csv.gz"), load_runs(out, "adaptation.csv")
     per_scene["name"] = per_scene.name.str.replace(r"^random \d+$", "random directions", regex=True)
     results["name"] = results.name.str.replace(r"^random \d+$", "random directions", regex=True)
     key, rows = ["kind", "name", "inference", "readout"], []
     for (condition, test), g in per_scene.groupby(["condition", "test"], sort=False):
-        mean = g.groupby([*key, "scene"]).loss.mean()               # over tokenizers, readout seeds and random bases
+        mean = g.groupby([*key, "scene"]).loss.mean()
         dims = results[(results.condition == condition) & (results.test == test)].groupby(key)[["dimensions", "auroc"]].mean()
         draws = np.random.default_rng(0).integers(0, g.scene.nunique(), (1000, g.scene.nunique()))
         for k in dict.fromkeys(map(tuple, g[key].to_numpy())):
@@ -404,16 +367,21 @@ def main():
     ap.add_argument("--summarize", action="store_true")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--threads", type=int)
+
     args = ap.parse_args()
+
     if args.threads:
         torch.set_num_threads(args.threads)
     cfg, base = load_config(args.config)
     out = Path(args.out or Path(cfg["paths"]["results"]) / "adaptation") / args.budget
+
     if not args.summarize:
         folder = Path(args.checkpoints or base["paths"]["checkpoints"])
         runs = args.runs or sorted(p.stem for p in folder.glob("tokenizer_seed*.pt"))
+
         if not runs:
             raise SystemExit(f"no tokenizer in {folder}; run: python train_memory_tokenizer.py")
+        
         for name in runs:
             print(name, flush=True)
             evaluate(cfg, base, folder / f"{name}.pt", args.budget, out / name, args.device)

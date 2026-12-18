@@ -1,9 +1,3 @@
-"""Contexts found online: when does the regime change, was it seen before, and which context fits an episode?
-
-A change is looked for in the score against the context in use, not against the familiar manifold. Two regimes that
-bend the surface by the same amount in opposite directions have the same distance to the familiar one, so a
-detector on that distance misses the switch between them.
-"""
 from __future__ import annotations
 
 import copy
@@ -21,8 +15,6 @@ from geodesics.updates import Reweighted, update
 
 
 class Cusum:
-    """One-sided cumulative sum of standardized episode scores: S = max(0, S + score - slack), alarm when S > limit."""
-
     def __init__(self, mean, std, slack, limit):
         self.mean, self.std, self.slack, self.limit, self.total = mean, max(std, 1e-12), slack, limit, 0.0
 
@@ -32,7 +24,6 @@ class Cusum:
 
 
 def cusum_limit(calibration, slack, length, alpha, draws=2000, seed=0):
-    """Limit that a familiar stream of this many episodes exceeds with probability alpha, by resampling."""
     c, rng = np.asarray(calibration, dtype=float), np.random.default_rng(seed)
     steps = (rng.choice(c, (draws, length)) - c.mean()) / max(c.std(), 1e-12) - slack
     total, highest = np.zeros(draws), np.zeros(draws)
@@ -43,10 +34,6 @@ def cusum_limit(calibration, slack, length, alpha, draws=2000, seed=0):
 
 
 def choose_contexts(squared, episode):
-    """(n,) index of the context with the smallest summed squared distance so far, for squared distances (n, contexts).
-
-    Uses the steps of the same episode up to and including the current one. Ties go to the earlier context.
-    """
     squared, episode, out = np.asarray(squared, dtype=float), np.asarray(episode), np.zeros(len(squared), dtype=int)
     for e in np.unique(episode):
         rows = np.flatnonzero(episode == e)
@@ -55,10 +42,6 @@ def choose_contexts(squared, episode):
 
 
 def away(codes, alarmed, closer):
-    """Familiar codes to hold in place: those with at least `closer` other familiar codes nearer than any alarmed one.
-
-    Counting neighbours instead of fixing a radius works in any number of dimensions.
-    """
     if not len(alarmed) or len(codes) <= closer:
         return codes
     own = torch.cat([torch.cdist(part, codes).topk(closer + 1, largest=False).values[:, -1] for part in codes.split(2048)])
@@ -66,7 +49,6 @@ def away(codes, alarmed, closer):
 
 
 def with_weights(model, decoder):
-    """The autoencoder with the weights of a Reweighted decoder. The encoder stays as it was."""
     model = copy.deepcopy(model)
     with torch.no_grad():
         for p, q in zip(model.decoder.parameters(), decoder.parameters):
@@ -75,10 +57,6 @@ def with_weights(model, decoder):
 
 
 def follow(model, x, scene, starts, codes, alarm, zero, cfg, free):
-    """Bends the surface to states x of the next regime and forgets the previous one: the rule without contexts.
-
-    codes: familiar codes that could be anchors; those near states with a squared distance above alarm are let go.
-    """
     now = Everywhere(model.decode)
     fit = nearest_fit(now, x, starts(x), zero, cfg["solver"]["max_iter"], cfg["solver"]["gtol"])
     left = x - fit.q
@@ -91,12 +69,6 @@ def follow(model, x, scene, starts, codes, alarm, zero, cfg, free):
 
 # Surfaces that can explain a state: the familiar one, modulated ones (contexts), and ones with new coordinates
 class Surface:
-    """A decoder with d codes, optionally with normal directions w as new coordinates (see ExpandedDecoder).
-
-    noise is the mean squared distance of states that belong to it, measured on episodes it was not fitted to. cost() is
-    twice the negative log-likelihood of a state under isotropic Gaussian noise of that size. New coordinates get a
-    Gaussian prior, so a surface with more coordinates does not win on familiar states just by being larger.
-    """
 
     def __init__(self, decoder, d, w=None, name="familiar"):
         self.decoder, self.d, self.name, self.w = decoder, d, name, w
@@ -106,7 +78,6 @@ class Surface:
             self.plus = ExpandedDecoder(decoder, PullbackMetric(Everywhere(lambda h: h), 0.0), w, d)
 
     def explain(self, x, start, zero, solver):
-        """(codes (n, d + k), squared distance (n,)) of states x from starting codes (n, s, d)."""
         fit = nearest_fit(self.decoder, x, start, zero, solver["max_iter"], solver["gtol"])
         left = x - fit.q
         if self.w is None:
@@ -126,12 +97,6 @@ class Surface:
 
 
 class Learner:
-    """Follows a stream of episodes without being told when the regime changes.
-
-    After an alarm it waits for `buffer` episodes and then: goes back to a stored context if one explains them, else
-    diagnoses them and adds a context (bend) or new coordinates (expand). The familiar decoder is never changed, so
-    every stored context stays exactly as it was. The motion along the manifold has its own alarm and its own models.
-    """
 
     def __init__(self, model, familiar, transitions, cfg, zero, starts=None):
         """familiar: (x, episode, scene) of held-out familiar episodes. transitions: a model of familiar motion."""
@@ -163,7 +128,6 @@ class Learner:
         return np.array([s[np.asarray(episode) == e].mean() for e in np.unique(episode)])
 
     def explain(self, x):
-        """Codes, squared distances and costs of states under every stored surface."""
         start, found = self.starts(x), []
         for s in self.surfaces:
             codes, squared = s.explain(x, start, self.zero, self.cfg["solver"])
@@ -171,7 +135,6 @@ class Learner:
         return found
 
     def infer(self, x, episode):
-        """(context, codes of that context's first d coordinates, squared distance) using only the past of each step."""
         found = self.explain(x)
         pick = choose_contexts(torch.stack([c for _, _, c in found], 1).cpu().numpy(), episode)
         rows = np.arange(len(x))
@@ -179,7 +142,6 @@ class Learner:
         return pick, codes, torch.stack([s for _, s, _ in found], 1)[rows, pick]
 
     def observe(self, x, scene):
-        """One episode (T, dim). Appends what happened to the log."""
         surface, motion = self.active
         codes, squared = self.surfaces[surface].explain(x, self.starts(x), self.zero, self.cfg["solver"])
         one = np.zeros(len(x), int)
@@ -232,12 +194,6 @@ class Learner:
         return event or "kept"
 
     def _learn_motion(self, codes, episode):
-        """Adds a motion model fitted to three quarters of the episodes. Returns its index.
-
-        A model of a few episodes is less sharp than the familiar one. It is therefore compared with its own level; with the
-        familiar level it would raise an alarm in its own regime forever. The level comes from four such models, each
-        scored on the quarter of the episodes that it was not fitted to. The last of them is kept.
-        """
         own, index = [], len(self.motions)
         for part in range(4):
             fit, check = episode % 4 != part, episode % 4 == part
@@ -248,7 +204,6 @@ class Learner:
         return index
 
     def grow(self, verdict, x, episode, z, k):
-        """Adds a surface fitted to three quarters of the episodes and calibrated on the others. Returns its index."""
         check = torch.as_tensor(episode % 4 == 3, device=x.device)
         base = self.surfaces[0].decoder
         if verdict == "expand":

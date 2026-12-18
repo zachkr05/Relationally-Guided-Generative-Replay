@@ -38,13 +38,12 @@ class MemoryTokenizer(nn.Module):
                 reward, node_mask=None, edge_mask=None, timestamps=None,
                 step_mask=None, first_step=None):
         
-        """
-        step_mask:  (B, T) bool, True for real steps, when shorter episodes
-                    are padded at the end.
-        first_step: (B,) position of each episode's first step, default 0.
-                    Training draws it at random so that all max_steps
-                    position embeddings get trained, not only the first ones.
-        """
+
+        # step_mask: (B, T) bool, True for real steps, when shorter episodes are padded at the end
+
+        # first_step: (B,) position of each episode's first step, default 0. Training draws it at
+        # random so that all max_steps position embeddings get trained, not only the first ones
+
 
         B, T = robot_state.shape[:2]
 
@@ -74,13 +73,11 @@ class MemoryTokenizer(nn.Module):
         ))  # (B, T, d_model)
         x = x + self.pos_emb(positions)
 
-        # Padding comes after the real steps, so this also hides it from them
         causal_mask = torch.ones(T, T, device=x.device,
                                  dtype=torch.bool).triu(diagonal=1)
         full_memory = self.transformer(x, mask=causal_mask)
         full_memory = full_memory.masked_fill(~step_mask[..., None], 0)
 
-        # Every stride-th step of each episode, plus its last step
         ends = torch.arange(self.stride, T + self.stride, self.stride, device=x.device)
         idx = torch.minimum(ends, lengths[:, None]) - 1  # (B, M)
         memory_mask = ends - self.stride < lengths[:, None]

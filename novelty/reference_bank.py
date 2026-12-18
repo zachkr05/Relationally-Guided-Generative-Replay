@@ -1,4 +1,3 @@
-"""The bank of familiar representations that every detector is fitted on."""
 from __future__ import annotations
 
 import numpy as np
@@ -6,7 +5,6 @@ import torch
 
 
 class ReferenceBank:
-    """H_l: one space's representations of the familiar training episodes, and where each vector came from."""
 
     def __init__(self, vectors, episode_ids, scene_ids, timestamps, device="cpu"):
         self.x = vectors.float().contiguous().to(device)
@@ -20,7 +18,6 @@ class ReferenceBank:
 
     @classmethod
     def from_vectors(cls, vectors, episodes, device="cpu"):
-        """vectors: output of Extractor for the EpisodeSet episodes, which must be familiar training episodes."""
         wrong = {m["condition"] for m in episodes.meta} - {"familiar"}
         if wrong:
             raise ValueError(f"only familiar episodes belong in the bank, got {sorted(wrong)}")
@@ -40,11 +37,6 @@ class ReferenceBank:
         return self.x.numel() * self.x.element_size() / 2 ** 20
 
     def search(self, queries, k, metric="euclidean", chunk=512):
-        """The k nearest bank vectors of each query: (distances, indices), both (n, k), nearest first.
-
-        Works in chunks, so memory stays bounded for a large bank. Distances come from the selected vectors
-        themselves, because the fast ||a||^2 + ||b||^2 - 2ab form loses precision for close neighbours.
-        """
         if k > len(self):
             raise ValueError(f"k={k} but the bank holds {len(self)} vectors")
         if metric == "cosine" and self._unit is None:
@@ -56,7 +48,7 @@ class ReferenceBank:
                 value, index = similarity.max(1, keepdim=True) if k == 1 else similarity.topk(k, dim=1)
                 distances.append((1 - value).clamp(min=0))
             elif metric == "euclidean":
-                approx = torch.addmm(self._squared[None], q, self.x.T, alpha=-2)    # ||q||^2 is the same for all
+                approx = torch.addmm(self._squared[None], q, self.x.T, alpha=-2)
                 index = approx.topk(k, dim=1, largest=False).indices
                 exact = (self.x[index] - q[:, None]).norm(dim=2)
                 value, order = exact.sort(dim=1)
